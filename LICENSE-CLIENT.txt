@@ -1,0 +1,6 @@
+Single-store licence
+Licensee: HamasPhone (حماس فون) · key: hamasphone · issued: 2026-12-09
+This copy may be used for ONE online store operated by the licensee on its own domain(s).
+The licensee may modify it for its own use. The licensee may NOT resell, sublicense, redistribute
+or offer it as a template/service to third parties. Updates/support terms are agreed separately.
+The template author keeps all rights in the template. Third-party components keep their own licences (see LEGAL.md).

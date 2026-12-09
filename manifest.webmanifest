@@ -1,0 +1,68 @@
+{
+  "id": "./",
+  "name": "حماس فون",
+  "short_name": "حماس فون",
+  "description": "حماس فون",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#7c3aed",
+  "categories": [
+    "shopping",
+    "electronics"
+  ],
+  "icons": [
+    {
+      "src": "assets/img/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "تسوق كل المنتجات",
+      "short_name": "المنتجات",
+      "url": "./collection.html?handle=all",
+      "icons": [
+        {
+          "src": "assets/img/pwa-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "حسابي وطلباتي",
+      "short_name": "حسابي",
+      "url": "./account.html",
+      "icons": [
+        {
+          "src": "assets/img/pwa-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
+}

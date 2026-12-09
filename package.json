@@ -1,0 +1,46 @@
+{
+  "name": "store-hamasphone",
+  "version": "1.18.73",
+  "private": true,
+  "type": "module",
+  "description": "HamasPhone — online store",
+  "scripts": {
+    "build": "node scripts/build-config.mjs",
+    "serve": "node scripts/serve.mjs --port 8100 --host 127.0.0.1",
+    "lint": "node scripts/check-boundaries.mjs && node scripts/check-syntax.mjs && node scripts/check-brand.mjs && node scripts/check-assets.mjs && node scripts/check-inline-styles.mjs && node scripts/check-webp.mjs && echo lint ok",
+    "test": "node --test tests/*.test.mjs",
+    "test:db": "node tests/db/allinone.integration.mjs && node tests/db/migrations.integration.mjs && node tests/db/fresh-store.integration.mjs",
+    "test:smoke": "node tests/smoke/pages.smoke.mjs",
+    "lint:js": "eslint assets/js sw.js scripts tests && node scripts/check-complexity.mjs",
+    "check": "npm run lint && npm run lint:js && npm run format:check && npm run typecheck && npm test && npm run test:smoke && npm run test:db",
+    "brand": "node scripts/apply-brand.mjs",
+    "demo-catalog": "node scripts/demo/make-demo-catalog.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "format": "prettier --write \"assets/js/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"*.js\" \"*.json\"",
+    "format:check": "prettier --check \"assets/js/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"*.js\" \"*.json\"",
+    "check:full": "npm run check && node scripts/check-secrets.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "sql": "node scripts/build-sql.mjs",
+    "update:check": "node scripts/update-from-template.mjs --dry-run",
+    "secrets": "node scripts/check-secrets.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.2.17",
+    "eslint": "^9.14.0",
+    "globals": "^15.12.0",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3"
+  },
+  "template": {
+    "repo": "Al-SAFWA/store-template"
+  },
+  "templateVersion": "1.18.73",
+  "client": {
+    "key": "hamasphone",
+    "createdAt": "2026-12-09"
+  }
+}

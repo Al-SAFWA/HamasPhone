@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run lint:js
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:smoke
+      - run: npm audit --audit-level=high --omit=dev
+      - name: Secret scan
+        run: |
+          ! grep -rnE "eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}" --include=*.js --include=*.mjs --include=*.json --include=*.html --exclude-dir=node_modules --exclude=config.js . || (echo "JWT-looking literal found (the public anon key belongs in assets/js/config.js only)" && exit 1)
+          ! grep -rnE "service_role['\"]?\s*[:=]\s*['\"]?ey[A-Za-z0-9_-]{20,}" assets/ --include=*.js || (echo "service_role key must never appear in client code" && exit 1)
