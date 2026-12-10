@@ -15,6 +15,7 @@ export function install(ctx) {
       return;
     }
     ctx.renderShell();
+    ctx.restorePendingEdit?.();
     if (ctx.R.remote) {
       ctx.R.loadRemoteState()
         .then((updated) => {

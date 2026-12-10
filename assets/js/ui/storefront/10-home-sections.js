@@ -52,7 +52,6 @@ export function install(ctx) {
               <h1>${ctx.esc(ctx.L(slide.title))}</h1>
               <p>${ctx.esc(ctx.L(slide.subtitle))}</p>
               <a class="btn ${light ? "btn-dark" : "btn-primary"}" href="${ctx.esc(ctx.R.safeHref(slide.href || "collection.html?handle=all"))}">${ctx.esc(ctx.L(slide.cta) || ctx.t("shopNow"))} ${ctx.ICON.arrowRight}</a>
-              ${heroPillsHTML()}
             </div>
           </div>
         </div>`;
@@ -70,19 +69,6 @@ export function install(ctx) {
 
   function policy(text) {
     return applyReturnDays(text, ctx.SET.returnDays);
-  }
-
-  function heroPillsHTML() {
-    const pills = [];
-    const add = (key, icon, fallback) => {
-      if (!siteSettingVisible(ctx.SET, key)) return;
-      const label = siteText(ctx.SET, key, ctx.R.lang) || fallback;
-      if (label) pills.push(`<span>${icon} ${ctx.esc(label)}</span>`);
-    };
-    add("warranty_label", ctx.ICON.shield, ctx.t("warranty"));
-    add("free_delivery", ctx.ICON.truck, ctx.t("freeDelivery"));
-    add("checked_experts", ctx.ICON.badgeCheck, ctx.t("checked"));
-    return pills.length ? `<div class="hero-pills">${pills.join("")}</div>` : "";
   }
 
   function trustItemLabel(item) {

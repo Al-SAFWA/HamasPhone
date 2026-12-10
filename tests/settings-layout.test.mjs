@@ -78,7 +78,7 @@ test("Cairo is self-hosted for Arabic and French without an external font reques
   assert.match(stylesCss, /cairo-arabic-variable\.woff2/);
   assert.match(stylesCss, /cairo-latin-variable\.woff2/);
   assert.match(stylesCss, /cairo-latin-ext-variable\.woff2/);
-  assert.match(serviceWorker, /const CACHE = "restore-shell-v48"/);
+  assert.match(serviceWorker, /const CACHE = "hamasphone-shell-v1"/);
   for (const name of ["cairo-arabic-variable.woff2", "cairo-latin-variable.woff2", "cairo-latin-ext-variable.woff2"])
     assert.ok(serviceWorker.includes(`assets/fonts/${name}`), `the offline cache should include ${name}`);
   for (const font of cairoFonts) {

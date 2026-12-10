@@ -18,7 +18,7 @@ export function install(ctx) {
       "settings.colors.lavender": "--lav",
       "settings.colors.button": "--btn"
     };
-    if (map[path] && !ctx.model.settings.themeId) html.style.setProperty(map[path], ctx.getPath(ctx.model, path));
+    if (map[path]) html.style.setProperty(map[path], ctx.getPath(ctx.model, path));
     if (path === "settings.font") {
       const font = ctx.getPath(ctx.model, path);
       html.style.setProperty("--font-main", `"${font}", "Noto Sans Arabic", Tahoma, sans-serif`);

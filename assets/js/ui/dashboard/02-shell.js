@@ -2,7 +2,7 @@
 /* dashboard.js → Application shell
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
-import { TEMPLATE_VERSION } from "../../version.js";
+import { STORE_VERSION } from "../../version.js";
 
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
@@ -196,7 +196,7 @@ export function install(ctx) {
           </nav>
           ${pinnedSettingsHTML()}
           ${sidebarUserHTML()}
-          <div class="dash-version" title="${ctx.dt("إصدار القالب", "Version du modèle")}">v${ctx.esc(TEMPLATE_VERSION)}</div>
+          <div class="dash-version" title="${ctx.dt("إصدار المتجر", "Version de la boutique")}">v${ctx.esc(STORE_VERSION)}</div>
         </aside>`;
   }
 

@@ -124,6 +124,13 @@ export function install(ctx) {
         }
         box.textContent = message;
       };
+      try {
+        const notice = sessionStorage.getItem("restore_login_notice_v1");
+        sessionStorage.removeItem("restore_login_notice_v1");
+        if (notice) showAuthError(notice);
+      } catch {
+        // Login is still available when tab storage is unavailable.
+      }
 
       /** @type {HTMLFormElement} */ (root.querySelector("#login-form")).addEventListener("submit", async (event) => {
         event.preventDefault();

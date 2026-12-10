@@ -95,7 +95,7 @@ export function install(ctx) {
     const products = prods.map(({ row, variants, collectionHandles }) =>
       rowToProduct(row, variants, collectionHandles)
     );
-    const collections = cols.length ? cols.map(rowToCollection) : null;
+    const collections = cols.map(rowToCollection);
     const coupons = cps.map(rowToCoupon);
     const before = catalogSignature(ctx.state.products, ctx.state.collections, ctx.state.settings?.coupons);
     const kept = marketingSnapshot(ctx.state.settings);
@@ -117,8 +117,8 @@ export function install(ctx) {
     if (!catalogRepo) return false;
     try {
       const tables = await readCatalogTables(staff);
-      if (!tables.prods.length && !tables.cols.length) {
-        catalogInfo.source = "state"; // tables empty → migration not applied / not imported yet
+      if (!tables.prods.length && !tables.cols.length && !(Number(tables.meta?.version) > 0)) {
+        catalogInfo.source = "state"; // pristine legacy database: no import has happened yet
         catalogInfo.loadedAt = Date.now();
         return false;
       }

@@ -72,3 +72,13 @@ test("renderHeader: balanced <div> tags in the whole template", () => {
   const closes = (tpl.match(/<\/div>/g) || []).length;
   assert.equal(opens, closes, `unbalanced divs: ${opens} open vs ${closes} close`);
 });
+
+test("mobile guest account icon stays visible and directs to unified login", () => {
+  const css = readFileSync(new URL("../assets/css/restore.css", import.meta.url), "utf8");
+  assert.match(src, /class="btn btn-outline btn-sm account-login-link" href="account.html" aria-label=/);
+  assert.match(src, /class="account-login-label"/);
+  assert.match(css, /\.header-actions \.account-login-link \{ display: inline-flex/);
+  assert.match(css, /\.account-login-link \.account-login-label \{ display: none/);
+  assert.ok(!src.includes('<a href="dashboard.html">${ctx.R.lang'));
+  assert.ok(tpl.includes("data-theme-toggle"));
+});

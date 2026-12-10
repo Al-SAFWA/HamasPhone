@@ -2,7 +2,7 @@
 /* state.js → Default content (part 2)
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
-import { resolveTheme } from "../domain/themes.js";
+import { pickOnAccent, resolveTheme } from "../domain/themes.js";
 import { applyTheme } from "./02b-apply-theme.js";
 
 export function install(ctx) {
@@ -52,6 +52,28 @@ export function install(ctx) {
     else html.style.removeProperty("--lav");
   }
 
+  function applyStorefrontColors(colors, mode) {
+    const body = document.body;
+    if (!body) return;
+    const set = (name, value) => {
+      if (/^#[0-9a-f]{6}$/i.test(value || "")) body.style.setProperty(name, value);
+      else body.style.removeProperty(name);
+    };
+    set("--orange", colors.primary);
+    set("--accent", colors.primary);
+    const button = colors.button || colors.primary;
+    set("--btn", button);
+    set("--on-button", /^#[0-9a-f]{6}$/i.test(button || "") ? pickOnAccent(button) : "");
+    set("--on-accent", /^#[0-9a-f]{6}$/i.test(colors.primary || "") ? pickOnAccent(colors.primary) : "");
+    set("--purple", colors.purple);
+    set("--purple-text", colors.purple);
+    // Dark text and pale surfaces from a light brand palette would make dark mode unreadable.
+    set("--text-main", mode === "light" ? colors.ink : "");
+    set("--text-sub", mode === "light" ? colors.ink : "");
+    set("--lav", mode === "light" ? colors.lavender : "");
+    set("--lav-2", mode === "light" ? colors.lavender : "");
+  }
+
   function applyDocument() {
     const html = document.documentElement;
     const dashboard = document.body?.dataset.page === "dashboard";
@@ -62,10 +84,12 @@ export function install(ctx) {
       html.lang = ctx.lang;
       html.dir = ctx.lang === "ar" ? "rtl" : "ltr";
       html.dataset.lang = ctx.lang;
+      const mode = visitorMode();
       applyTheme(resolveTheme(ctx.state.settings.themeId, ctx.state.settings.customTheme), {
         persist: true,
-        visitorMode: visitorMode()
+        visitorMode: mode
       });
+      applyStorefrontColors(resolvedColors(), mode);
     }
     html.dataset.motion = ctx.state.settings.animations === false ? "off" : "on";
     if (ctx.state.settings.radius != null) html.style.setProperty("--radius", `${ctx.state.settings.radius}px`);

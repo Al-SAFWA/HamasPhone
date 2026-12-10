@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.74 — HamasPhone client only
+
+- Restore unified account access on mobile and remove the legacy dashboard login route and footer shortcut.
+- Fix storefront theme save calls and apply merchant-selected brand colors to the storefront; prevent duplicate trust information on the home page.
+- Preserve the existing demo catalog and distinguish a migrated empty catalog from a legacy snapshot.
+- Bump the client service-worker cache. Upstream template remains pinned to 1.18.73.
+
+
 ## 1.18.73
 
 - Prevent duplicate product editor actions after reopening the modal by attaching listeners to each editor instance.

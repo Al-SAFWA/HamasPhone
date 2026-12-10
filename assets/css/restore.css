@@ -1048,10 +1048,9 @@ body[data-page="account"] .header-actions { justify-self: end; flex-direction: r
   .nav-scroll { display: none; }
   /* 1.13.6 — phones keep a "my account" icon in the header (merchant request); the wide login button and the
      wishlist icon stay hidden. Once the customer is signed in the avatar dropdown replaces the icon. */
-  .header-actions [href="wishlist.html"],
-  .header-actions .account-login-link,
-  .header-actions.is-customer > [href="account.html"] { display: none; }
-  .header-actions > [href="account.html"] { display: inline-flex; }
+  .header-actions [href="wishlist.html"] { display: none; }
+  .header-actions .account-login-link { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 7px; }
+  .header-actions .account-login-link .account-login-label { display: none; }
   .country { display: none; }
   .hero-banner .hero-inner { flex-direction: column; min-height: 0; padding-top: 34px; padding-bottom: 46px; gap: 12px; }
   .hero-copy { order: -1; flex: 1 1 auto; width: 100%; z-index: 4; }

@@ -157,7 +157,7 @@ body:not([data-page="dashboard"]) .btn-primary,
 body:not([data-page="dashboard"]) .card-buy,
 body:not([data-page="dashboard"]) .search-btn {
   background: var(--btn, var(--accent));
-  color: var(--on-accent);
+  color: var(--on-button, var(--on-accent));
   font-weight: 700;
 }
 

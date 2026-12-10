@@ -7,59 +7,13 @@ export function install(ctx) {
   Object.assign(ctx, { renderLogin, renderPasswordChange });
   function renderLogin(notice = "") {
     ctx.session = null;
-    ctx.app.innerHTML = `
-      <div class="dash-login">
-        <section class="login-brand">
-          <div>
-            <a class="logo" href="index.html"><img src="${ctx.esc(ctx.model.settings.logoWhite || "assets/img/brand-logo-white.svg")}" alt="${ctx.esc(ctx.model.settings.storeName?.[ctx.dashLang] || "")}"></a>
-            <h1>${ctx.dt("أدر متجرك من مكان واحد.", "Gérez votre boutique depuis un seul endroit.")}</h1>
-            <p>${ctx.dt("الطلبات، المنتجات، المحتوى، الألوان، العروض والتقارير — كل شيء متصل بالمتجر مباشرة.", "Commandes, produits, contenu, couleurs, offres et rapports — tout est connecté à la boutique en direct.")}</p>
-            <div class="login-features">
-              <span>${ctx.dt("نشر فوري", "Publication instantanée")}</span>
-              <span>${ctx.dt("عربي / فرنسي", "Arabe / Français")}</span>
-              <span>${ctx.dt("Supabase", "Supabase")}</span>
-              <span>PWA</span>
-            </div>
-          </div>
-          <footer>${ctx.esc((window.BRAND?.legalName || window.BRAND?.name || {})[ctx.dashLang] || "")} · ${new Date().getFullYear()}</footer>
-        </section>
-        <section class="login-panel">
-          <div class="login-card">
-            <div class="login-lang">
-              <button type="button" data-dash-lang="ar" class="${ctx.dashLang === "ar" ? "active" : ""}">العربية</button>
-              <button type="button" data-dash-lang="fr" class="${ctx.dashLang === "fr" ? "active" : ""}">Français</button>
-            </div>
-            <h2>${ctx.dt("تسجيل الدخول", "Connexion")}</h2>
-            <p>${ctx.dt("ادخل إلى لوحة تحكم متجرك.", "Accédez au tableau de bord de votre boutique.")}</p>
-            <form id="login-form">
-              <div class="field"><label>${ctx.dt("البريد الإلكتروني أو اسم المستخدم", "E-mail ou identifiant")}</label><input name="username" type="text" autocomplete="username" required autofocus placeholder="owner@example.com"></div>
-              <div class="field"><label>${ctx.dt("كلمة المرور", "Mot de passe")}</label><input name="password" type="password" autocomplete="current-password" required></div>
-              ${ctx.R.remote ? `<label class="login-remember"><input type="checkbox" name="remember"><span>${ctx.dt("تذكّرني على هذا الجهاز", "Se souvenir de cet appareil")}</span><small>${ctx.dt("لا تفعّله على هاتف مشترك.", "À éviter sur un appareil partagé.")}</small></label>` : ""}
-              <div class="login-error" id="login-error">${ctx.esc(notice)}</div>
-              <button class="btn btn-primary" type="submit">${ctx.dt("دخول", "Se connecter")}</button>
-            </form>
-
-          </div>
-        </section>
-      </div>`;
-    ctx.$("#login-form")?.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const data = new FormData(event.currentTarget);
-      const error = ctx.$("#login-error");
-      error.textContent = "";
-      try {
-        await ctx.R.login(data.get("username"), data.get("password"), { remember: data.get("remember") === "on" });
-        ctx.session = ctx.R.currentSession();
-        ctx.R.addAudit(ctx.dt("تسجيل دخول إلى لوحة التحكم", "Connexion au tableau de bord"), ctx.session?.username);
-        if (ctx.session?.mustChange) renderPasswordChange();
-        else {
-          ctx.renderShell();
-          ctx.restorePendingEdit?.();
-        }
-      } catch (err) {
-        error.textContent = err.message || String(err);
-      }
-    });
+    try {
+      if (notice) sessionStorage.setItem("restore_login_notice_v1", notice);
+      else sessionStorage.removeItem("restore_login_notice_v1");
+    } catch {
+      // The unified login still works if tab storage is unavailable.
+    }
+    window.location.replace("account.html");
   }
 
   /* 1.13 — a lost session (expired / idle / logged out in another tab) must send the merchant to the login

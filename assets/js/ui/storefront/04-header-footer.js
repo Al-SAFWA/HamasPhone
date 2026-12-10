@@ -245,7 +245,7 @@ export function install(ctx) {
           </div>
         </div>`;
     } else {
-      root.innerHTML = `<a class="btn btn-outline btn-sm account-login-link" href="account.html">${ctx.ICON.user} ${ctx.esc(ctx.t("login"))}</a>`;
+      root.innerHTML = `<a class="btn btn-outline btn-sm account-login-link" href="account.html" aria-label="${ctx.esc(ctx.t("login"))}">${ctx.ICON.user}<span class="account-login-label">${ctx.esc(ctx.t("login"))}</span></a>`;
     }
   }
 
@@ -269,6 +269,13 @@ export function install(ctx) {
     return `${list}، ${hours.open}–${hours.close || ""}`.replace(/،\s*$/, "");
   }
 
+  function homeHasTrustBar() {
+    return (
+      document.body?.dataset.page === "home" &&
+      (ctx.SET.pageSections || []).some((section) => section.id === "trust" && section.visible !== false)
+    );
+  }
+
   function renderFooter() {
     const el = document.getElementById("site-footer");
     if (!el) return;
@@ -289,8 +296,9 @@ export function install(ctx) {
           ${ctx.hasPaymentOffer() ? `<div class="footer-promo">${ctx.ICON.bolt}<span>${ctx.esc(ctx.L(ctx.SET.paymentOffer))}</span></div>` : ""}
         </div>
       </div>`;
+    // The home page already renders its own trust bar; retain the footer bar on all other pages.
     el.innerHTML =
-      trust +
+      (homeHasTrustBar() ? "" : trust) +
       `
       <footer class="footer">
         <div class="container footer-main">
@@ -351,7 +359,6 @@ export function install(ctx) {
         <div class="container footer-bottom">
           <p>${ctx.esc(ctx.t("allRights", { year, store: ctx.L(ctx.SET.storeName) }))} · ${ctx.esc(ctx.L(ctx.SET.city))}, ${ctx.esc(ctx.L(ctx.SET.country.name))}</p>
           <div class="footer-bottom-links">
-            <a href="dashboard.html">${ctx.R.lang === "ar" ? "لوحة التحكم" : "Tableau de bord"}</a>
             <div class="socials">
               ${(ctx.SET.social || [])
                 .filter((s) => s.href)

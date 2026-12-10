@@ -29,18 +29,18 @@ function persistLocal(ctx, id, custom) {
   writeTheme(ctx.model.settings, id, custom);
   writeTheme(ctx.R.state.settings, id, custom);
   if (ctx.R.draft?.settings) writeTheme(ctx.R.draft.settings, id, custom);
-  ctx.R.writeJSON(ctx.R.LS_STATE, ctx.R.state);
-  if (ctx.R.draft) ctx.R.writeJSON(ctx.R.LS_DRAFT, ctx.R.draft);
+  ctx.saveDraftNow();
   cacheTheme(resolveTheme(id, custom));
   ctx.R.channel?.postMessage({ type: "state", updatedAt: ctx.R.state.updatedAt });
   window.dispatchEvent(new CustomEvent("restore:changed", { detail: { source: "theme" } }));
 }
 
 async function pushRemote(ctx, id, custom) {
-  if (!ctx.R.REMOTE || !ctx.R.supa) return true;
+  if (!ctx.R.remote) return true;
+  if (!ctx.R.supa) return false;
   try {
     await ctx.R.supa(
-      `/rest/v1/${ctx.R.CFG.siteSettingsTable || "site_settings"}`,
+      `/rest/v1/${ctx.R.config.siteSettingsTable || "site_settings"}`,
       {
         method: "POST",
         body: JSON.stringify([
