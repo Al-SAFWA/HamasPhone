@@ -3,4 +3,4 @@
 export const TEMPLATE_VERSION = "1.18.73";
 
 // Version of the HamasPhone client build; the upstream template pin remains 1.18.73.
-export const STORE_VERSION = "1.18.75";
+export const STORE_VERSION = "1.18.76";

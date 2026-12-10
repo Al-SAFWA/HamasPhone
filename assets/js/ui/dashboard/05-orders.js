@@ -94,12 +94,37 @@ export function install(ctx) {
     return text;
   }
 
+  /** Older orders without a snapshot can only reference the current catalog option. */
+  function currentOrderOption(item) {
+    if (!item.variantId) return {};
+    const product = (ctx.model.products || []).find(
+      (entry) => entry.handle === item.handle || entry.id === item.productId
+    );
+    return (product?.variants || []).find((entry) => entry.id === item.variantId) || {};
+  }
+
+  function orderOptionLabel(item) {
+    const current = item.variantColor || item.variantStorage || item.variantTitle ? {} : currentOrderOption(item);
+    const color = item.variantColor || current.color;
+    const storage = item.variantStorage || current.storage;
+    return (
+      [
+        color ? `${ctx.dt("اللون", "Couleur")}: ${color}` : "",
+        storage ? `${ctx.dt("السعة", "Capacité")}: ${storage}` : ""
+      ]
+        .filter(Boolean)
+        .join(" · ") ||
+      item.variantTitle ||
+      ""
+    );
+  }
+
   /** One `<tr>` of the printed document. */
   function printItemRows(order) {
     return (order.items || [])
       .map(
         (item) =>
-          `<tr><td>${ctx.esc(ctx.lng(item.title))}<br><small>${ctx.esc(item.variantTitle || "")} ${ctx.esc(item.specsText || "")}</small></td><td>${item.qty}</td><td>${ctx.money(item.price)}</td><td>${ctx.money(item.line)}</td></tr>`
+          `<tr><td>${ctx.esc(ctx.lng(item.title))}<br><small>${ctx.esc(orderOptionLabel(item))} ${ctx.esc(item.specsText || "")}</small></td><td>${item.qty}</td><td>${ctx.money(item.price)}</td><td>${ctx.money(item.line)}</td></tr>`
       )
       .join("");
   }
@@ -119,7 +144,7 @@ export function install(ctx) {
     const phone = ctx.esc(ctx.model.settings.mapPhone || ctx.model.settings.phoneDisplay || "");
     const address = ctx.esc(ctx.lng(ctx.model.settings.address));
     const email = ctx.esc(ctx.model.settings.email || "");
-    return `<header><div><img src="${location.origin}${location.pathname.replace(/[^/]*$/, "")}${logo}" alt="${storeName}"><h1>${heading}</h1></div><div class="u-text-end"><strong>${phone}</strong><br>${address}<br>${email}</div></header>`;
+    return `<header><div><img src="${location.origin}${location.pathname.replace(/[^/]*$/, "")}${logo}" alt="${storeName}"><strong>${storeName}</strong><h1>${heading}</h1></div><div class="u-text-end"><strong>${phone}</strong><br>${address}<br>${email}</div></header>`;
   }
 
   function printInvoiceBody(order, itemRows) {
@@ -181,7 +206,7 @@ export function install(ctx) {
 
   function orderItemRow(item) {
     const specs = item.specsText ? `· ${ctx.esc(item.specsText)}` : "";
-    return `<div class="order-item-row"><img src="${ctx.esc(displayImage(item))}" alt="" data-fb="${FALLBACK_PHOTO}"><div class="grow"><strong>${ctx.esc(ctx.lng(item.title))}</strong><small>${ctx.esc(item.variantTitle || "")} ${specs}</small></div><span>×${item.qty}</span><strong>${ctx.money(item.line)}</strong></div>`;
+    return `<div class="order-item-row"><img src="${ctx.esc(displayImage(item))}" alt="" data-fb="${FALLBACK_PHOTO}"><div class="grow"><strong>${ctx.esc(ctx.lng(item.title))}</strong><small>${ctx.esc(orderOptionLabel(item))} ${specs}</small></div><span>×${item.qty}</span><strong>${ctx.money(item.line)}</strong></div>`;
   }
 
   function orderTotalsHTML(order) {
