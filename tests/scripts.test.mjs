@@ -70,6 +70,8 @@ test("new-client output: ALL_IN_ONE.sql = schema + every migration + seed, in or
   assert.equal((sql.match(/insert into public\.restore_products \(/g) || []).length, 51);
 });
 test("new-client output contains no secrets and no template brand leaks", () => {
+  assert.match(read("assets/js/config.js"), /supabaseUrl:\s*""/);
+  assert.match(read("assets/js/config.js"), /supabaseAnonKey:\s*""/);
   assert.ok(
     !/eyJ[a-zA-Z0-9_-]{20,}\.[a-zA-Z0-9_-]{20,}|sb_secret_[a-zA-Z0-9_]+|serviceRoleKey\s*:\s*"[^"]+"/.test(
       read("assets/js/config.js")

@@ -45,6 +45,17 @@ if (fs.existsSync(dest)) {
 }
 copyTemplate(src, dest, { protect: false });
 const W = (f, c) => fs.writeFileSync(path.join(dest, f), c);
+
+// A newly generated store must never inherit another store's database connection.
+const configPath = path.join(dest, "assets/js/config.js");
+let config = fs.readFileSync(configPath, "utf8");
+for (const field of ["supabaseUrl", "supabaseAnonKey"]) {
+  const pattern = new RegExp(`(\\b${field}\\s*:\\s*)["'][^"'\\r\\n]*["']`);
+  if (!pattern.test(config)) throw new Error(`Cannot safely reset ${field} in generated config`);
+  config = config.replace(pattern, '$1""');
+}
+fs.writeFileSync(configPath, config);
+
 const dial = "+" + phone.slice(0, 3);
 const phoneDisplay = `${dial} ${phone.slice(3).replace(/(\d{2})(?=\d)/g, "$1 ")}`;
 
