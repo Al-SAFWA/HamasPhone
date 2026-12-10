@@ -21,17 +21,21 @@ export function install(ctx) {
   }
 
   /** Stand-in line variant for a product sold without choices (dashboard products often have none). */
-  const baseVariant = (product) => ({ id: product.handle, price: product.price, stock: product.stock });
+  const baseVariant = (product) => ({ id: product.handle, price: product.price, stock: product.stock, isBase: true });
 
   function cartDetails() {
     return readCart()
       .map((it) => {
         const product = ctx.BY_HANDLE.get(it.handle);
         if (!product) return null;
+        const variants = product.variants || [];
+        const found = variants.find((v) => String(v.id) === String(it.variantId));
+        // Do not silently replace an old option with a different colour or capacity.
         const variant =
-          (product.variants || []).find((v) => String(v.id) === String(it.variantId)) ||
-          product.variants?.[0] ||
-          baseVariant(product);
+          found ||
+          (variants.length
+            ? { id: it.variantId, price: product.price, stock: 0, invalid: true }
+            : baseVariant(product));
         const qty = Math.max(0, Math.floor(Number(it.qty) || 0));
         if (!qty) return null;
         return { ...it, qty, product, variant, line: (Number(variant?.price ?? product.price) || 0) * qty };
@@ -47,6 +51,7 @@ export function install(ctx) {
     const product = ctx.BY_HANDLE.get(handle);
     if (!product) return ctx.MAX_QTY;
     const variant = (product.variants || []).find((v) => String(v.id) === String(variantId));
+    if ((product.variants || []).length && !variant) return 0;
     const stock = variant && variant.stock != null ? Number(variant.stock) : Number(product.stock);
     return Number.isFinite(stock) && stock >= 0 ? Math.min(ctx.MAX_QTY, stock) : ctx.MAX_QTY;
   }

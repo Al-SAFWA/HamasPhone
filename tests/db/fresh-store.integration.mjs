@@ -82,9 +82,15 @@ check(
     .rows[0].n === 0
 );
 
-const handle = (await q("select handle from public.restore_products order by sort_order, handle limit 1")).rows[0]
-  .handle;
-const stockBefore = (await q("select stock from public.restore_products where handle=$1", [handle])).rows[0].stock;
+const selected = (
+  await q(`select p.handle, p.price, v.id variant_id, v.price_delta, v.stock
+  from public.restore_products p join public.restore_product_variants v on v.product_id=p.id
+  where p.active=true and v.stock>0 order by p.sort_order,p.handle,v.id limit 1`)
+).rows[0];
+const handle = selected.handle;
+const variantId = selected.variant_id;
+const stockBefore = selected.stock;
+const expectedPrice = Math.max(0, Number(selected.price) + Number(selected.price_delta));
 await q(
   "select set_config('request.jwt.claims', '{}', false), set_config('request.jwt.claim.role', 'anon', false), set_config('request.jwt.claim.sub', '', false)"
 );
@@ -94,7 +100,7 @@ try {
   order = (
     await q("select public.restore_create_order_v2($1::jsonb) o", [
       JSON.stringify({
-        items: [{ handle, qty: 1 }],
+        items: [{ handle, variantId, qty: 1 }],
         customer: { name: "First Buyer", phone: "22233334444" },
         payment: { id: "cash" }
       })
@@ -108,16 +114,11 @@ check(
   !!order?.id,
   orderErr || `id=${order?.id} total=${order?.total}`
 );
-check(
-  "order total equals the seeded price",
-  !!order &&
-    Number(order.total) ===
-      Number((await q("select price from public.restore_products where handle=$1", [handle])).rows[0].price),
-  String(order?.total)
-);
+check("order total equals the seeded price", !!order && Number(order.total) === expectedPrice, String(order?.total));
 check(
   "stock decremented by 1",
-  (await q("select stock from public.restore_products where handle=$1", [handle])).rows[0].stock === stockBefore - 1
+  (await q("select stock from public.restore_product_variants where id=$1", [variantId])).rows[0].stock ===
+    stockBefore - 1
 );
 let unknown = false;
 try {
@@ -139,7 +140,8 @@ const c2 = await counts();
 check("second run creates no duplicates", JSON.stringify(c2) === JSON.stringify(c1), JSON.stringify(c2));
 check(
   "second run does not reset stock already sold",
-  (await q("select stock from public.restore_products where handle=$1", [handle])).rows[0].stock === stockBefore - 1
+  (await q("select stock from public.restore_product_variants where id=$1", [variantId])).rows[0].stock ===
+    stockBefore - 1
 );
 check("order survived the re-run", (await q("select count(*)::int n from public.restore_orders")).rows[0].n === 1);
 

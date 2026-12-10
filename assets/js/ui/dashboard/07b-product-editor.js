@@ -6,6 +6,7 @@
    The list, save and delete logic stay in 07-products.js. */
 
 import { categoryType, productIsPhone } from "./07c-product-category.js";
+import { prepareMultiChoice, multiChoicesHTML, saveMultiChoices } from "./07d-multi-choice.js";
 
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
@@ -82,7 +83,7 @@ export function install(ctx) {
     const images = [p.image, ...(p.images || [])].filter((src, i, all) => src && all.indexOf(src) === i);
     const phone = isPhone(p);
     if (phone && !rows.length) rows.push({ value: "", price: Number(p.price) || null, stock: Number(p.stock ?? 1) });
-    return { colors, axis, rows, grid, images, hasChoices: phone || rows.length > 0 };
+    return { colors, axis, rows, grid, images, hasChoices: phone || rows.length > 0, multi: prepareMultiChoice(p) };
   }
   let ui = uiFrom({});
 
@@ -130,11 +131,11 @@ export function install(ctx) {
   function choiceRowsHTML() {
     return ui.rows
       .map(
-        (r, i) => `<div class="pe-row" data-pe-row="${i}">
+        (r, i) => `<div class="pe-row${ui.colors.length ? " pe-row-no-stock" : ""}" data-pe-row="${i}">
         <label class="pe-choice-cell"><span>${ctx.dt("السعة", "Choix")}</span><input data-pe-value="${i}" value="${ctx.esc(r.value)}" placeholder="${ctx.dt("مثل 128 GB", "ex. 128 GB")}" dir="auto"></label>
         <label class="pe-choice-cell"><span>${ctx.dt("السعر النهائي", "Prix final")}</span><input type="number" min="0" data-pe-price="${i}" value="${r.price ?? ""}" placeholder="${ctx.dt("السعر", "Prix")}" inputmode="numeric"></label>
         <label class="pe-choice-cell"><span>${ctx.dt("قبل الخصم (اختياري)", "Avant réduction (facultatif)")}</span><input type="number" min="0" data-pe-compare="${i}" value="${r.compare ?? ""}" placeholder="${ctx.dt("اختياري", "Facultatif")}" inputmode="numeric"></label>
-        <label class="pe-choice-cell"><span>${ctx.dt("المخزون", "Stock")}</span><input type="number" data-pe-stock="${i}" value="${r.stock}" min="0" inputmode="numeric" ${ui.colors.length ? "readonly" : ""}></label>
+        ${ui.colors.length ? "" : `<label class="pe-choice-cell"><span>${ctx.dt("المخزون", "Stock")}</span><input type="number" data-pe-stock="${i}" value="${r.stock}" min="0" inputmode="numeric"></label>`}
         <button type="button" class="pe-x" data-pe-remove-row="${i}" aria-label="×">×</button>
       </div>`
       )
@@ -156,18 +157,19 @@ export function install(ctx) {
         return `<tr><th dir="auto">${ctx.esc(r.value)}</th>${cells}</tr>`;
       })
       .join("");
-    return `<div class="pe-grid-wrap"><h4>${ctx.dt("مخزون كل لون", "Stock par couleur")}</h4><p class="form-note">${ctx.dt("أدخل كمية كل لون لكل سعة؛ يُحسب مجموع السعة تلقائيًا.", "Saisissez le stock de chaque couleur ; le total est calculé automatiquement.")}</p>
+    return `<div class="pe-grid-wrap"><h4>${ctx.dt("مخزون كل لون", "Stock par couleur")}</h4><p class="form-note">${ctx.dt("أدخل كمية كل لون لكل سعة.", "Saisissez le stock de chaque couleur pour chaque choix.")}</p>
       <table class="pe-grid"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
   function choicesHTML(buffer) {
+    if (ui.multi) return multiChoicesHTML(ui.multi, ctx, axisLabel, colorLabel);
     const axes = AXES.map(
       ([v, ar, fr]) => `<option value="${v}" ${ui.axis === v ? "selected" : ""}>${ctx.dt(ar, fr)}</option>`
     ).join("");
     const body = ui.hasChoices
       ? `<div class="pe-choices">
           ${isPhone(buffer) ? "" : `<div class="pe-field"><label>${ctx.dt("نوع الخيار", "Type de choix")}</label><select data-pe-axis>${axes}</select></div>`}
-          <div class="pe-row pe-row-head"><span>${ctx.dt("القيمة", "Valeur")}</span><span>${ctx.dt("السعر النهائي", "Prix final")}</span><span>${ctx.dt("قبل الخصم · اختياري", "Avant réduction · facultatif")}</span><span>${ctx.dt("المخزون", "Stock")}</span><span></span></div>
+          <div class="pe-row pe-row-head${ui.colors.length ? " pe-row-no-stock" : ""}"><span>${ctx.dt("القيمة", "Valeur")}</span><span>${ctx.dt("السعر النهائي", "Prix final")}</span><span>${ctx.dt("قبل الخصم · اختياري", "Avant réduction · facultatif")}</span><span data-pe-stock-heading ${ui.colors.length ? "hidden" : ""}>${ctx.dt("المخزون", "Stock")}</span><span></span></div>
           <div data-pe-rows>${choiceRowsHTML()}</div>
           ${ui.rows.some((r) => new Set(Object.values(r.colorPrices || {})).size > 1) ? `<p class="form-note">${ctx.dt("تختلف الأسعار بين الألوان لبعض السعات؛ تبقى الأسعار القديمة ما لم تغيّر سعر السعة.", "Certains coloris ont des prix différents ; ils restent inchangés sauf modification du prix du choix.")}</p>` : ""}
           <button type="button" class="btn btn-soft btn-sm" data-pe-add-row>+ ${isPhone(buffer) ? ctx.dt("إضافة سعة", "Ajouter une capacité") : ctx.dt("أضف خياراً", "Ajouter un choix")}</button>
@@ -267,6 +269,7 @@ export function install(ctx) {
     refreshGrid(root);
     updateStockTotals(root);
     repaint(root, "rows");
+    updateStockHeader(root);
   }
 
   function addCustomColor(root, hex) {
@@ -278,6 +281,15 @@ export function install(ctx) {
     refreshGrid(root);
     updateStockTotals(root);
     repaint(root, "rows");
+    updateStockHeader(root);
+  }
+
+  function updateStockHeader(root) {
+    const head = root.querySelector(".pe-row-head");
+    if (!head) return;
+    head.classList.toggle("pe-row-no-stock", ui.colors.length > 0);
+    const stock = head.querySelector("[data-pe-stock-heading]");
+    if (stock) stock.hidden = ui.colors.length > 0;
   }
 
   async function uploadImages(root, input) {
@@ -544,6 +556,10 @@ export function install(ctx) {
     item.images = ui.images.length ? ui.images.slice() : [item.image || PLACEHOLDER_IMAGE].filter(Boolean);
     item.image = item.images[0];
     item.colors = ui.colors.map((c) => ({ name: c.name, hex: c.hex }));
+    if (ui.multi) {
+      saveMultiChoices(item, root, ui.multi, ctx);
+      return;
+    }
     const rows = ui.hasChoices ? ui.rows.filter((r) => r.value) : [];
     validatePhoneCapacity(item);
     if (!ui.hasChoices) {
@@ -580,5 +596,4 @@ export function install(ctx) {
     for (let n = 2; taken.has(handle); n += 1) handle = `${base}-${n}`;
     return handle;
   }
-  void axisLabel;
 }

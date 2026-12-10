@@ -152,10 +152,12 @@ export function install(ctx) {
     if (!p) return null;
     const keys = (p.options || []).map((o) => o.name);
     const axis = (x, i) => x["o" + (i + 1)];
-    // null on an axis means "any value" (e.g. a colour palette added to a product whose variants have no colour)
-    let v = (p.variants || []).find((x) => keys.every((k, i) => axis(x, i) == null || axis(x, i) === PDP.sel[k]));
-    if (!v) v = (p.variants || []).find((x) => x.available) || p.variants?.[0];
-    return v;
+    // Legacy palettes can omit a colour axis; relational choices must match every axis exactly.
+    return (
+      (p.variants || []).find((x) =>
+        keys.every((k, i) => (p._source !== "restore_products" && axis(x, i) == null) || axis(x, i) === PDP.sel[k])
+      ) || null
+    );
   }
 
   const isColorOption = (name) => /color|colour/i.test(String(name));
@@ -297,6 +299,15 @@ export function install(ctx) {
     return `<div class="rating">${stars}<span>${rating} · ${reviews.length} ${ctx.esc(ctx.t("reviews"))}</span></div>`;
   }
 
+  function isVariantSoldOut(p, v) {
+    return (
+      Number(p.stock) <= 0 ||
+      p.available === false ||
+      Boolean(p.variants?.length && !v) ||
+      Boolean(v && (v.available === false || (v.stock != null && Number(v.stock) <= 0)))
+    );
+  }
+
   function pdpInfoHTML() {
     const p = PDP.p;
     const v = pdpVariant();
@@ -307,8 +318,7 @@ export function install(ctx) {
     // `available` is only present on the legacy sample catalog; products created in the dashboard or loaded from the
     // tables carry stock instead — an absent flag must not read as "sold out" (it did: add-to-cart was disabled on
     // every dashboard-created product).
-    const variantSoldOut = v ? v.available === false || (v.stock != null && Number(v.stock) <= 0) : false;
-    const soldOut = Number(p.stock) <= 0 || p.available === false || variantSoldOut;
+    const soldOut = isVariantSoldOut(p, v);
     const options = (p.options || []).map(optionRowHTML).join("");
     return `
       <div class="product-info" id="product-info">

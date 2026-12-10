@@ -92,7 +92,7 @@ export function buildOrderDraft(ctx, input) {
       handle: it.handle,
       title: ctx.L(it.product.title),
       image: it.product.image,
-      variantId: it.variant?.id,
+      variantId: it.variant?.isBase ? undefined : it.variant?.id,
       variantTitle: ctx.variantLabel(it.variant),
       specs: it.specs || {},
       specsText: ctx.specsText(it.specs),

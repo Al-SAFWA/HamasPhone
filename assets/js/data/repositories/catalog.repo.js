@@ -117,18 +117,12 @@ export function createCatalogRepo(request, cfg = {}) {
     },
 
     /** One-shot import of the legacy JSON catalog into the tables (used by the dashboard "migrate" button). */
-    async importLegacy({ products = [], collections = [], coupons = [] }) {
-      for (const c of collections)
-        await post(`/rest/v1/${T.collections}?on_conflict=id`, c, {
-          Prefer: "resolution=merge-duplicates,return=minimal"
-        });
-      for (const p of products) await this.upsertProduct(p);
-      for (const c of coupons)
-        await post(`/rest/v1/${T.coupons}?on_conflict=code`, c, {
-          Prefer: "resolution=merge-duplicates,return=minimal"
-        });
-      await bump(true);
-      return { products: products.length, collections: collections.length, coupons: coupons.length };
+    async importLegacy({ source, products = [], collections = [], coupons = [] }) {
+      return await post(
+        "/rest/v1/rpc/restore_import_catalog_atomic",
+        { p_source: source, p_payload: { products, collections, coupons } },
+        { Prefer: "return=representation" }
+      );
     }
   };
 }

@@ -62,7 +62,8 @@ const PRODUCT_COLUMN_KEYS = new Set([
   "collections",
   "updatedAt",
   "createdAt",
-  "_source"
+  "_source",
+  "_variantDetails"
 ]);
 
 function productExtra(p, images) {
@@ -70,6 +71,14 @@ function productExtra(p, images) {
   for (const [k, v] of Object.entries(p || {})) if (!PRODUCT_COLUMN_KEYS.has(k)) extra[k] = v;
   extra.collections = arr(p.collections).map(String);
   extra.image = p.image || images[0] || "";
+  const details = {};
+  arr(p.variants).forEach((v, i) => {
+    const id = String(v.id || `${String(p.id || p.handle)}_v${i + 1}`);
+    const saved = {};
+    for (const key of ["compare", "battery"]) if (v[key] != null) saved[key] = v[key];
+    if (Object.keys(saved).length) details[id] = saved;
+  });
+  if (Object.keys(details).length) extra._variantDetails = details;
   return extra;
 }
 /** Legacy variants carry their choice only as o1/o2 (+ the option list); copy it into the color/storage columns so
@@ -122,6 +131,39 @@ export function productToRow(p) {
     variantToRow(withColumnsFromAxes(v, arr(p.options)), i, id, row.price, row.stock)
   );
   return { row, variants, collectionHandles: extra.collections };
+}
+
+/** Map legacy inventory without copying the aggregate stock into unknown variants.
+ * @param {Record<string, any>} p */
+export function legacyProductToRow(p) {
+  const original = arr(p.variants);
+  const mapped = productToRow({
+    ...p,
+    variants: original.map((v) => ({ ...v, stock: v.stock == null ? 0 : v.stock }))
+  });
+  const colors = arr(p.colors)
+    .map((c) => String(c?.name || "").trim())
+    .filter(Boolean);
+  if (!colors.length || arr(p.options).some((o) => isColorName(o.name))) return mapped;
+  // A legacy palette is a wildcard applied to every existing option. Expand it to explicit rows;
+  // no aggregate/per-option stock can safely be divided between multiple colours.
+  const originalDetails = obj(mapped.row.extra._variantDetails);
+  mapped.variants = mapped.variants.flatMap((v) =>
+    colors.map((color, i) => ({
+      ...v,
+      id: colors.length === 1 ? v.id : `${v.id}__legacy_color_${i + 1}`,
+      color,
+      stock: colors.length === 1 ? v.stock : 0
+    }))
+  );
+  const expandedDetails = {};
+  for (const v of mapped.variants) {
+    const sourceId = colors.length === 1 ? v.id : v.id.replace(/__legacy_color_\d+$/, "");
+    if (originalDetails[sourceId]) expandedDetails[v.id] = originalDetails[sourceId];
+  }
+  if (Object.keys(expandedDetails).length) mapped.row.extra._variantDetails = expandedDetails;
+  else delete mapped.row.extra._variantDetails;
+  return mapped;
 }
 
 /** Inverse of productToRow. @param {Record<string, any>} row @param {Record<string, any>[]} [variants] @param {string[] | null} [collectionHandles] */
@@ -213,7 +255,7 @@ export function rowToProduct(row, variants = [], collectionHandles = null) {
     variants: arr(variants)
       .slice()
       .sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }))
-      .map((v) => variantFromRow(v, base)),
+      .map((v) => ({ ...obj(obj(extra._variantDetails)[v.id]), ...variantFromRow(v, base) })),
     updatedAt: row.updated_at || null,
     _source: "restore_products"
   };

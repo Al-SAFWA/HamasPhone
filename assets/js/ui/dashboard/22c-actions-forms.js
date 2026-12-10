@@ -175,6 +175,13 @@ function catalogActions(ctx) {
     },
     "import-catalog": () => {
       if (!ctx.CAT?.enabled) return;
+      if (ctx.dirty || ctx.R.draft) {
+        ctx.toast(
+          ctx.dt("توجد تغييرات غير منشورة؛ انشرها قبل نقل الكتالوج لحمايتها", "Publiez les changements avant l'import"),
+          "error"
+        );
+        return;
+      }
       const go = ask(
         ctx,
         "نقل المنتجات والمجموعات والكوبونات من JSON إلى الجداول العلائقية؟ (مرة واحدة)",
@@ -183,7 +190,7 @@ function catalogActions(ctx) {
       if (!go) return;
       ctx
         .catalogWrite(ctx.dt("تم نقل الكتالوج إلى الجداول", "Catalogue importé"), async () => {
-          await ctx.CAT.importFromState(ctx.model);
+          await ctx.CAT.importFromState();
         })
         .then((ok) => {
           if (ok) ctx.renderRoute();

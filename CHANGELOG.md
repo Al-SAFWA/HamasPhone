@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.75 — HamasPhone client only
+
+- Show a single editable stock location per colour and capacity, removing the duplicate read-only total.
+- Safely import a published legacy catalog in a single transaction; reject stale snapshots or unpublished drafts.
+- Expand legacy palette choices into distinct options without guessing stock; preserve multi-axis prices and option metadata.
+- Reject missing or invalid order options; prevent stale cart options from silently selecting another variant.
+- Provide a protected multi-option editor for stock per existing combination.
+
 ## 1.18.74 — HamasPhone client only
 
 - Restore unified account access on mobile and remove the legacy dashboard login route and footer shortcut.

@@ -4,6 +4,7 @@
 import { createCatalogRepo } from "../data/repositories/catalog.repo.js";
 import {
   productToRow,
+  legacyProductToRow,
   rowToProduct,
   collectionToRow,
   rowToCollection,
@@ -235,12 +236,22 @@ export function install(ctx) {
       ctx.addAudit(`catalog: coupon deleted ${String(coupon.code).toUpperCase()}`);
     },
     /* ---- one-time import of the legacy JSON catalog (dashboard button) ---- */
-    async importFromState(source = ctx.state) {
+    async importFromState() {
       requireStaff();
-      const products = (source.products || []).map(productToRow);
-      const collections = (source.collections || []).map(collectionToRow);
-      const coupons = (source.settings?.coupons || []).map(couponToRow);
-      const result = await catalogRepo.importLegacy({ products, collections, coupons });
+      // Drafts live on this device. Never convert or overwrite one implicitly.
+      if (ctx.draft) throw new Error("توجد تغييرات غير منشورة؛ انشرها قبل نقل الكتالوج لحمايتها");
+      const stateTable = ctx.CFG.stateTable || "restore_state";
+      const rows = await ctx.supa(`/rest/v1/${stateTable}?id=eq.main&select=data`, {}, true);
+      const source = Array.isArray(rows) ? rows[0]?.data : null;
+      if (!source || !Array.isArray(source.products) || !Array.isArray(source.collections))
+        throw new Error("تعذر قراءة الكتالوج المنشور؛ لم يُنقل أي منتج");
+      const products = source.products.map(legacyProductToRow);
+      const collections = source.collections.map(collectionToRow);
+      const coupons = (source.settings?.coupons || []).map((coupon) => ({
+        ...couponToRow(coupon),
+        used_count: Math.max(0, Math.floor(Number(coupon.usedCount ?? coupon.used_count ?? 0)))
+      }));
+      const result = await catalogRepo.importLegacy({ source, products, collections, coupons });
       await catalog.reload();
       ctx.addAudit(
         `catalog: imported legacy JSON (${result.products} products, ${result.collections} collections, ${result.coupons} coupons)`

@@ -1105,6 +1105,7 @@ html[data-motion="off"] .ov-order {
 .pe-approved-main, .pe-approved-side { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .pe-approved-side .pe-media { grid-template-columns: minmax(0, 1fr) !important; }
 .pe .pe-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr) 30px; }
+.pe .pe-row.pe-row-no-stock { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 30px; }
 .pe-choice-cell { min-width: 0; display: block; }
 .pe-choice-cell span { display: none; }
 @media (max-width: 760px) {

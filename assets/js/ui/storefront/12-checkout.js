@@ -229,6 +229,14 @@ export function install(ctx) {
     }
 
     async function placeOrder() {
+      if (items.some((item) => item.variant?.invalid)) {
+        ctx.toast(
+          ctx.R.lang === "fr"
+            ? "Une option a changé. Supprimez cet article et ajoutez-le à nouveau."
+            : "تغيّر أحد الخيارات. احذف المنتج من السلة وأضفه مجددًا."
+        );
+        return;
+      }
       const form = readForm();
       const phone = normalizePhone(form.phone);
       const verdict = validateCheckout({
