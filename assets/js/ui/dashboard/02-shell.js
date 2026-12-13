@@ -2,6 +2,7 @@
 /* dashboard.js → Application shell
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { logoVariants } from "../../domain/brand-logo.js";
 import { STORE_VERSION } from "../../version.js";
 
 /** @param {DashboardCtx} ctx */
@@ -166,7 +167,11 @@ export function install(ctx) {
   }
 
   function sidebarBrandHTML() {
-    const logo = ctx.esc(ctx.model.settings.logoWhite || "assets/img/brand-logo-white.svg");
+    const logo = ctx.esc(
+      logoVariants(ctx.model.settings).white ||
+        logoVariants(ctx.model.settings).primary ||
+        "assets/img/brand-logo-white.svg"
+    );
     const storeName = ctx.esc(ctx.model.settings.storeName?.[ctx.dashLang] || "");
     return `<a class="brand" href="index.html"><img src="${logo}" alt="${storeName}"></a>`;
   }

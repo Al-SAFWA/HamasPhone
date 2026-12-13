@@ -27,6 +27,17 @@ h1 {
 img {
   width: 120px;
 }
+.print-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.print-brand img[src$="brand-invoice-icon.svg"] {
+  width: 58px;
+}
+.print-brand strong {
+  font-size: 20px;
+}
 table {
   width: 100%;
   border-collapse: collapse;

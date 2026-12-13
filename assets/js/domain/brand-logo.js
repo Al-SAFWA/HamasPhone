@@ -13,11 +13,16 @@ export function isUploadedLogo(src) {
 /**
  * Logo files to draw on the storefront. `primary` is "" when the built-in mark is used.
  * `white` is "" when no white upload exists, in which case dark mode keeps the primary logo.
- * @param {{ logo?: unknown, logoWhite?: unknown }} settings
+ * @param {{ logo?: unknown, logoWhite?: unknown, favicon?: unknown }} settings
  */
 export function logoVariants(settings) {
+  const customIcon = isUploadedLogo(settings?.favicon) && !/\/favicon\.svg$/i.test(String(settings.favicon));
   return {
-    primary: isUploadedLogo(settings?.logo) ? String(settings.logo).trim() : "",
+    primary: isUploadedLogo(settings?.logo)
+      ? String(settings.logo).trim()
+      : customIcon
+        ? String(settings.favicon).trim()
+        : "",
     white: isUploadedLogo(settings?.logoWhite) ? String(settings.logoWhite).trim() : ""
   };
 }

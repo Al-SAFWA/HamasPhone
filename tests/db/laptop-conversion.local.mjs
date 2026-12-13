@@ -1,0 +1,31 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const db = new PGlite();
+await db.exec(`create table restore_products(id text primary key,stock int,price int,images jsonb,specs jsonb,extra jsonb);
+create table restore_product_variants(id text primary key,product_id text,storage text,price_delta int,stock int);
+create table restore_collection_products(product_id text,collection_id text);
+create table restore_order_items(variant_id text);
+insert into restore_products select x,2000,6500,'["photo1","photo2"]','{}','{"options":[1],"colors":[1],"description":"keep"}' from unnest(array['dell-11pousse','delli3','hp-11pousse','hp-14pousse','hp-14pousse-2']) x;
+insert into restore_collection_products select id,'cat-mxi9qs9o' from restore_products;
+insert into restore_product_variants select id||'-'||x,id,'128',0,1000 from restore_products cross join generate_series(1,2) x;`);
+const sql = readFileSync("docs/hamasphone-database/production-laptop-conversion.sql", "utf8");
+await db.exec("insert into restore_order_items values ('delli3-1')");
+await assert.rejects(db.exec(sql), /referenced by orders/);
+await db.exec("rollback");
+assert.equal((await db.query("select stock from restore_products where id='delli3'")).rows[0].stock, 2000);
+await db.exec("delete from restore_order_items");
+await db.exec(sql);
+const rows = (await db.query("select * from restore_products")).rows;
+assert.equal(rows.length, 5);
+for (const r of rows) {
+  assert.equal(r.stock, 1000);
+  assert.equal(r.price, 6500);
+  assert.deepEqual(r.images, ["photo1", "photo2"]);
+  assert.equal(r.extra.description, "keep");
+  assert.deepEqual(r.extra.options, []);
+  assert.equal(r.specs.legacyStorage.value, "128");
+}
+assert.equal((await db.query("select count(*)::int n from restore_product_variants")).rows[0].n, 0);
+console.log("PASS: conversion keeps price and images, stock 1000, removes options");
+await db.close();

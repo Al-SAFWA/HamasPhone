@@ -2,6 +2,7 @@
 /* dashboard.js → Orders
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { logoVariants } from "../../domain/brand-logo.js";
 import { displayImage, FALLBACK_PHOTO } from "../../domain/category-images.js";
 
 /** @param {DashboardCtx} ctx */
@@ -138,13 +139,18 @@ export function install(ctx) {
 
   function printHeaderHTML(order, invoice) {
     const logoPath = `assets/img/brand-logo.svg`;
-    const logo = ctx.esc(ctx.model.settings.logo || logoPath);
+    const selectedLogo = logoVariants(ctx.model.settings).primary || ctx.model.settings.logo || logoPath;
+    const logo = invoice && selectedLogo === logoPath ? "assets/img/brand-invoice-icon.svg" : selectedLogo;
     const storeName = ctx.esc(ctx.model.settings.storeName?.[ctx.dashLang] || "");
     const heading = invoice ? ctx.dt("فاتورة", "Facture") : ctx.dt("ملصق شحن", "Étiquette d’expédition");
     const phone = ctx.esc(ctx.model.settings.mapPhone || ctx.model.settings.phoneDisplay || "");
     const address = ctx.esc(ctx.lng(ctx.model.settings.address));
     const email = ctx.esc(ctx.model.settings.email || "");
-    return `<header><div><img src="${location.origin}${location.pathname.replace(/[^/]*$/, "")}${logo}" alt="${storeName}"><strong>${storeName}</strong><h1>${heading}</h1></div><div class="u-text-end"><strong>${phone}</strong><br>${address}<br>${email}</div></header>`;
+    const image = `<img src="${ctx.esc(new URL(logo, location.origin + location.pathname).href)}" alt="${invoice ? "" : storeName}">`;
+    const brand = invoice
+      ? `<div class="print-brand">${image}<strong>${storeName}</strong></div>`
+      : `${image}<strong>${storeName}</strong>`;
+    return `<header><div>${brand}<h1>${heading}</h1></div><div class="u-text-end"><strong>${phone}</strong><br>${address}<br>${email}</div></header>`;
   }
 
   function printInvoiceBody(order, itemRows) {

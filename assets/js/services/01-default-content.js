@@ -147,11 +147,8 @@ export function install(ctx) {
   }
 
   function scrubLogo(settings) {
-    const logo = String(settings.logo || "");
-    if (!logo || /\.(png|jpe?g|webp)$/i.test(logo) || /hero|phones|cats\//i.test(logo) || /brand-logo/i.test(logo)) {
-      settings.logo = "assets/img/brand-logo.svg";
-      settings.logoWhite = "assets/img/brand-logo-white.svg";
-    }
+    if (!settings.logo) settings.logo = "assets/img/brand-logo.svg";
+    if (!settings.logoWhite) settings.logoWhite = "assets/img/brand-logo-white.svg";
   }
 
   function scrubStorefrontCopy(state) {

@@ -5,7 +5,9 @@
    the system already understands (colors[], options[], variants[] with o1/o2/color/storage/price_delta/stock).
    The list, save and delete logic stay in 07-products.js. */
 
-import { categoryType, productIsPhone } from "./07c-product-category.js";
+import { categoryType, productIsPhone, productIsLaptop } from "./07c-product-category.js";
+import { finalChoicePrice } from "./07f-product-price.js";
+import { laptopHTML, saveLaptop, toggleLaptopFields } from "./07e-laptop-editor.js";
 import { prepareMultiChoice, multiChoicesHTML, saveMultiChoices } from "./07d-multi-choice.js";
 
 /** @param {DashboardCtx} ctx */
@@ -43,8 +45,6 @@ export function install(ctx) {
     const axis = AXES.find((a) => a[0] === name);
     return axis ? ctx.dt(axis[1], axis[2]) : name;
   };
-
-  /* ---------- derive the simple UI model from a product ---------- */
 
   /** Second axis (non-colour option) with its rows {value, delta, stock} and the colour×value stock grid. */
   function choicesOf(p) {
@@ -218,6 +218,7 @@ export function install(ctx) {
   /** @param {any} buffer @param {string} categoryOptions `<option>` list */
   function productEditorMarkup(buffer, categoryOptions) {
     ui = uiFrom(buffer);
+    if (productIsLaptop(buffer)) ui.hasChoices = false;
     return `<div class="pe">
       <div class="pe-approved-layout"><div class="pe-approved-main">
       ${step(
@@ -234,19 +235,18 @@ export function install(ctx) {
         <div data-pe-base-field ${ui.hasChoices ? "hidden" : ""}>${field(ctx.dt("السعر النهائي (أوقية)", "Prix final (MRU)"), `<input type="number" min="0" inputmode="numeric" data-edit-path="price" value="${ctx.esc(buffer.price || "")}">`)}</div>
         <div data-pe-compare-field ${ui.hasChoices ? "hidden" : ""}>${field(ctx.dt("السعر قبل الخصم (اختياري)", "Prix avant réduction (facultatif)"), `<input type="number" min="0" inputmode="numeric" data-edit-path="compare" value="${ctx.esc(buffer.compare || "")}" placeholder="${ctx.dt("اختياري", "facultatif")}">`)}</div>
       </div>`)}
-      ${choicesHTML(buffer)}
+      ${laptopHTML(buffer, ctx)}
+      <div data-pe-normal-choices ${productIsLaptop(buffer) ? "hidden" : ""}>${choicesHTML(buffer)}</div>
       </div><div class="pe-approved-side">
       ${step(`<div class="pe-media">
         <div><h4>${ctx.dt("الصور", "Photos")}</h4><div data-pe-images>${imagesHTML()}</div></div>
-        <div><h4>${ctx.dt("الألوان", "Couleurs")}</h4><div data-pe-colors>${colorsHTML()}</div></div>
+        <div data-pe-normal-colors ${productIsLaptop(buffer) ? "hidden" : ""}><h4>${ctx.dt("الألوان", "Couleurs")}</h4><div data-pe-colors>${colorsHTML()}</div></div>
       </div>`)}
       </div></div>
       ${step(ctx.editToggle(ctx.dt("ظاهر للزبائن في المتجر", "Visible dans la boutique"), "active", buffer.active !== false))}
-      ${moreHTML(buffer)}
+      <div data-pe-normal-more ${productIsLaptop(buffer) ? "hidden" : ""}>${moreHTML(buffer)}</div>
     </div>`;
   }
-
-  /* ---------- behaviour ---------- */
 
   function repaint(root, what) {
     const target = root.querySelector(`[data-pe-${what}]`);
@@ -392,8 +392,11 @@ export function install(ctx) {
           stock: Number(ctx.editBuffer?.stock ?? 1)
         });
     }
+    const laptop = productIsLaptop(item);
+    toggleLaptopFields(root, laptop);
+    if (laptop) ui.hasChoices = false;
     const section = root.querySelector(".pe-section");
-    if (section) section.outerHTML = choicesHTML(item);
+    if (section && !laptop) section.outerHTML = choicesHTML(item);
     const baseField = /** @type {HTMLElement | null} */ (root.querySelector("[data-pe-base-field]"));
     if (baseField) baseField.hidden = ui.hasChoices;
     const compareField = /** @type {HTMLElement | null} */ (root.querySelector("[data-pe-compare-field]"));
@@ -475,16 +478,6 @@ export function install(ctx) {
 
   /* ---------- read back into the product ---------- */
 
-  function finalChoicePrice(row, color) {
-    if (
-      row.value === row.originalValue &&
-      row.price === row.originalPrice &&
-      Object.hasOwn(row.colorPrices || {}, color)
-    )
-      return row.colorPrices[color];
-    return row.price;
-  }
-
   function validatePhoneCapacity(item) {
     if (isPhone(item) && (!ui.hasChoices || ui.axis !== "Storage")) {
       throw new Error(ctx.dt("يجب تحديد سعة الهاتف وسعرها", "La capacité et son prix sont requis pour un téléphone"));
@@ -555,6 +548,10 @@ export function install(ctx) {
     // A product without a photo still needs a picture on the storefront: keep the old one, else a neutral placeholder.
     item.images = ui.images.length ? ui.images.slice() : [item.image || PLACEHOLDER_IMAGE].filter(Boolean);
     item.image = item.images[0];
+    if (productIsLaptop(item)) {
+      saveLaptop(item);
+      return;
+    }
     item.colors = ui.colors.map((c) => ({ name: c.name, hex: c.hex }));
     if (ui.multi) {
       saveMultiChoices(item, root, ui.multi, ctx);

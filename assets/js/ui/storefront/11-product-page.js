@@ -108,6 +108,15 @@ export function install(ctx) {
 
   function pdpSpecsHTML(p) {
     const specs = p.specs || {};
+    if (p.type === "Laptop") {
+      return ["processor", "ram", "ssd", "screen", "graphics"]
+        .filter((key) => specs[key]?.value)
+        .map(
+          (key) =>
+            `<div class="opt-label">${ctx.esc(ctx.L(specs[key].label))}: <span dir="auto">${ctx.esc(specs[key].value)}</span></div>`
+        )
+        .join("");
+    }
     const keys = specKeysFor(p).filter((key) => {
       const spec = specs[key];
       if (!spec || key === "battery") return false;

@@ -57,8 +57,16 @@ test("order modal and invoice show order-time color, capacity and store name", (
   ctx.printOrder(order, "invoice");
   const body = JSON.parse(payload).body;
   assert.match(body, /حماس فون/);
+  assert.match(body, /brand-invoice-icon\.svg/);
+  assert.doesNotMatch(body, /brand-logo\.svg/);
   assert.match(body, /اللون: Pink/);
   assert.match(body, /السعة: 128 GB/);
+  ctx.model.settings.logo = "assets/img/custom-logo.svg";
+  ctx.printOrder(order, "invoice");
+  assert.match(JSON.parse(payload).body, /custom-logo\.svg/);
+  delete ctx.model.settings.logo;
+  ctx.printOrder(order, "label");
+  assert.match(JSON.parse(payload).body, /brand-logo\.svg/);
   delete item.variantColor;
   delete item.variantStorage;
   ctx.viewOrderModal("test");

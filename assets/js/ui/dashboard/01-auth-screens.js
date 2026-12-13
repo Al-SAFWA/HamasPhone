@@ -2,6 +2,8 @@
 /* dashboard.js → Authentication screens
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { logoVariants } from "../../domain/brand-logo.js";
+
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
   Object.assign(ctx, { renderLogin, renderPasswordChange });
@@ -72,7 +74,7 @@ export function install(ctx) {
       <div class="dash-login">
         <section class="login-brand">
           <div>
-            <a class="logo" href="index.html"><img src="${ctx.esc(ctx.model.settings.logoWhite || "assets/img/brand-logo-white.svg")}" alt="${ctx.esc(ctx.model.settings.storeName?.[ctx.dashLang] || "")}"></a>
+            <a class="logo" href="index.html"><img src="${ctx.esc(logoVariants(ctx.model.settings).white || logoVariants(ctx.model.settings).primary || "assets/img/brand-logo-white.svg")}" alt="${ctx.esc(ctx.model.settings.storeName?.[ctx.dashLang] || "")}"></a>
             <h1>${ctx.dt("أمّن متجرك أولًا.", "Sécurisez votre boutique.")}</h1>
             <p>${ctx.dt("يجب تغيير كلمة المرور الافتراضية وربط رقم واتساب قبل استعمال لوحة التحكم.", "Changez le mot de passe par défaut et associez un numéro WhatsApp avant d’utiliser le tableau de bord.")}</p>
           </div>

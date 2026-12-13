@@ -200,7 +200,9 @@ export function install(ctx) {
     modal.querySelectorAll("[data-colormap]").forEach((node) => {
       item.colorImages = parseColorMap(node.value);
     });
-    modal.querySelectorAll("[data-json]").forEach((node) => applyJsonField(ctx, item, node));
+    modal.querySelectorAll("[data-json]").forEach((node) => {
+      if (!node.closest("[hidden]")) applyJsonField(ctx, item, node);
+    });
     ctx.readProductEditor(item, modal);
   }
 

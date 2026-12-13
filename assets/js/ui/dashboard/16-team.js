@@ -12,7 +12,6 @@ export function install(ctx) {
     return `
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("معلومات التواصل للمتجر", "Infos de contact de la boutique")}</h3></div><div class="dash-card-body dash-form">
           ${ctx.biField(ctx.dt("اسم المتجر", "Nom de la boutique"), "settings.storeName")}
-          ${ctx.biField(ctx.dt("الشعار", "Slogan"), "settings.tagline")}
           <div class="form-grid">${ctx.field(ctx.dt("واتساب المتجر", "WhatsApp de la boutique"), "settings.whatsapp", { placeholder: "222XXXXXXXX" })}${ctx.field(ctx.dt("البريد الإلكتروني", "E-mail"), "settings.email", { placeholder: "contact@example.com" })}</div>
           ${ctx.biField(ctx.dt("العنوان", "Adresse"), "settings.address", { type: "textarea", rows: 2 })}
           ${ctx.biField(ctx.dt("المدينة", "Ville"), "settings.city")}

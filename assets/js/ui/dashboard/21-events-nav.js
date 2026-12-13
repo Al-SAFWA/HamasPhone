@@ -208,6 +208,10 @@ export function install(ctx) {
       const target = direct ? ctx.model : ctx.editBuffer;
       if (!target) return;
       ctx.setPath(target, path, data);
+      if (direct && path === "settings.logo") {
+        ctx.setPath(target, "settings.logoWhite", data);
+        ctx.setPath(target, "settings.favicon", data);
+      }
       syncImagePreview(input, data);
       if (direct) ctx.saveDraftSoon();
       ctx.toast(ctx.dt("تم رفع الصورة", "Image importée"), "good");
