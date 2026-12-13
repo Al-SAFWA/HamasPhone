@@ -2,6 +2,8 @@
 import { resolveCollectionHandle } from "../../domain/collection-aliases.js";
 
 const CATEGORY_TYPES = {
+  "cat-mxi8k8fv": "Smartphone",
+  "cat-mxi8km4t": "Smartphone",
   "cat-mxi9qs9o": "Laptop",
   "cat-mxi9t7qx": "Laptop",
   phones: "Smartphone",
@@ -38,4 +40,9 @@ export function productIsPhone(product, collections) {
 /** @param {any} product */
 export function productIsLaptop(product) {
   return ["cat-mxi9qs9o", "cat-mxi9t7qx"].includes(product.collections?.[0]);
+}
+
+export function selectedCategoryType(handle, product, collections) {
+  const candidate = { ...product, type: "", collections: handle ? [handle] : [] };
+  return categoryType(handle) || (productIsPhone(candidate, collections) ? "Smartphone" : "Other");
 }

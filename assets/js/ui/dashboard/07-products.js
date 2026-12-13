@@ -71,7 +71,7 @@ export function install(ctx) {
       handle: `p-${Date.now().toString(36)}`,
       title: { ar: "", fr: "" },
       vendor: "",
-      type: "Smartphone",
+      type: "Other",
       condition: "Good",
       price: 0,
       compare: 0,

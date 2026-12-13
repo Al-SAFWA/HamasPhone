@@ -5,7 +5,7 @@
    the system already understands (colors[], options[], variants[] with o1/o2/color/storage/price_delta/stock).
    The list, save and delete logic stay in 07-products.js. */
 
-import { categoryType, productIsPhone, productIsLaptop } from "./07c-product-category.js";
+import { selectedCategoryType, productIsPhone, productIsLaptop } from "./07c-product-category.js";
 import { finalChoicePrice } from "./07f-product-price.js";
 import { laptopHTML, saveLaptop, toggleLaptopFields } from "./07e-laptop-editor.js";
 import { prepareMultiChoice, multiChoicesHTML, saveMultiChoices } from "./07d-multi-choice.js";
@@ -81,9 +81,7 @@ export function install(ctx) {
     const colors = (p.colors || []).map((c) => ({ name: c.name, hex: c.hex || "#999999" }));
     const { axis, rows, grid } = choicesOf(p);
     const images = [p.image, ...(p.images || [])].filter((src, i, all) => src && all.indexOf(src) === i);
-    const phone = isPhone(p);
-    if (phone && !rows.length) rows.push({ value: "", price: Number(p.price) || null, stock: Number(p.stock ?? 1) });
-    return { colors, axis, rows, grid, images, hasChoices: phone || rows.length > 0, multi: prepareMultiChoice(p) };
+    return { colors, axis, rows, grid, images, hasChoices: rows.length > 0, multi: prepareMultiChoice(p) };
   }
   let ui = uiFrom({});
 
@@ -181,8 +179,8 @@ export function install(ctx) {
         );
     return `<div class="pe-step pe-section">
       <div class="pe-section-head"><h4>${ctx.dt("الخيارات والمخزون", "Choix et stock")}</h4>
-        <label class="toggle"><input type="checkbox" data-pe-has-choices ${ui.hasChoices ? "checked" : ""} ${isPhone(buffer) ? "disabled" : ""}><span></span></label>
-        <span class="pe-toggle-label">${isPhone(buffer) ? ctx.dt("سعة الهاتف مطلوبة", "Capacité du téléphone requise") : ctx.dt("له سعات أو مقاسات مختلفة", "Plusieurs tailles / capacités")}</span></div>
+        <label class="toggle"><input type="checkbox" data-pe-has-choices ${ui.hasChoices ? "checked" : ""}><span></span></label>
+        <span class="pe-toggle-label">${ctx.dt("له سعات أو مقاسات مختلفة", "Plusieurs tailles / capacités")}</span></div>
       ${body}</div>`;
   }
 
@@ -379,19 +377,11 @@ export function install(ctx) {
 
   function updateCategoryChoice(root, handle) {
     syncRows(root);
-    const mappedType = categoryType(handle);
-    if (ctx.editBuffer && mappedType) ctx.editBuffer.type = mappedType;
-    const item = { ...ctx.editBuffer, collections: handle ? [handle] : [] };
-    if (isPhone(item)) {
-      ui.axis = "Storage";
-      ui.hasChoices = true;
-      if (!ui.rows.length)
-        ui.rows.push({
-          value: "",
-          price: Number(ctx.editBuffer?.price) || null,
-          stock: Number(ctx.editBuffer?.stock ?? 1)
-        });
-    }
+    const mappedType = selectedCategoryType(handle, ctx.editBuffer, ctx.model.collections);
+    ctx.editBuffer.type = mappedType;
+    const item = { ...ctx.editBuffer, type: mappedType, collections: handle ? [handle] : [] };
+    if (isPhone(item)) ui.axis = "Storage";
+    if (!ui.rows.some((row) => row.value)) ui.hasChoices = false;
     const laptop = productIsLaptop(item);
     toggleLaptopFields(root, laptop);
     if (laptop) ui.hasChoices = false;
@@ -478,12 +468,6 @@ export function install(ctx) {
 
   /* ---------- read back into the product ---------- */
 
-  function validatePhoneCapacity(item) {
-    if (isPhone(item) && (!ui.hasChoices || ui.axis !== "Storage")) {
-      throw new Error(ctx.dt("يجب تحديد سعة الهاتف وسعرها", "La capacité et son prix sont requis pour un téléphone"));
-    }
-  }
-
   function validateChoiceRows(rows) {
     if (
       !rows.length ||
@@ -558,7 +542,6 @@ export function install(ctx) {
       return;
     }
     const rows = ui.hasChoices ? ui.rows.filter((r) => r.value) : [];
-    validatePhoneCapacity(item);
     if (!ui.hasChoices) {
       item.options = [];
       item.variants = [];

@@ -41,6 +41,7 @@ function setup() {
     el.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   };
   open();
+  root.querySelector("[data-pe-has-choices]").click();
   return { dom, previous, item, ctx, root, open, input };
 }
 
