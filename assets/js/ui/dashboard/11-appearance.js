@@ -2,6 +2,7 @@
 /* dashboard.js → Appearance
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { logoVariants } from "../../domain/brand-logo.js";
 import { renderStoreThemes } from "./11b-theme-ui.js";
 
 /** @param {DashboardCtx} ctx */
@@ -17,14 +18,15 @@ export function install(ctx) {
   }
 
   function viewAppearance() {
+    const logos = logoVariants(ctx.model.settings);
     const fonts = ["Montserrat", "Tajawal", "Cairo", "Inter", "Poppins", "DM Sans"];
     return `
       <div class="dash-view-head"><div><h2>${ctx.dt("الهوية والألوان", "Identité & couleurs")}</h2><p>${ctx.dt("غيّر الشعار والألوان والخط. تظهر التغييرات في المتجر بعد النشر.", "Changez logo, couleurs et police. Les changements sont publiés sur la boutique.")}</p></div><div class="dash-view-actions"><button class="btn btn-soft" data-action="preview">${ctx.icon("preview")} ${ctx.dt("معاينة مباشرة", "Aperçu")}</button></div></div>
       <div class="dash-grid cols-2">
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("الشعار والأيقونات", "Logo & icônes")}</h3></div><div class="dash-card-body dash-form">
           <div class="logo-tiles">
-            ${logoTile(ctx.dt("الشعار الأساسي", "Logo principal"), "settings.logo", ctx.model.settings.logo)}
-            ${logoTile(ctx.dt("الشعار الأبيض", "Logo blanc"), "settings.logoWhite", ctx.model.settings.logoWhite)}
+            ${logoTile(ctx.dt("الشعار الأساسي", "Logo principal"), "settings.logo", logos.primary || ctx.model.settings.logo)}
+            ${logoTile(ctx.dt("الشعار الأبيض", "Logo blanc"), "settings.logoWhite", logos.white || logos.primary || ctx.model.settings.logoWhite)}
             ${logoTile(ctx.dt("أيقونة الموقع", "Favicon"), "settings.favicon", ctx.model.settings.favicon)}
           </div>
           <div class="field"><label>${ctx.dt("خط الواجهة", "Police")}</label><select data-path="settings.font">${fonts.map((font) => `<option value="${font}" ${ctx.model.settings.font === font ? "selected" : ""}>${font}</option>`).join("")}</select></div>

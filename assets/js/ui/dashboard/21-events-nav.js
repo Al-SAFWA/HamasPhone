@@ -195,6 +195,14 @@ export function install(ctx) {
     if (inputNode) inputNode.value = data;
     const preview = field?.querySelector("img");
     if (preview) preview.src = data;
+    const paths =
+      input.dataset.uploadPath === "settings.logo"
+        ? ["settings.logo", "settings.logoWhite", "settings.favicon"]
+        : [input.dataset.uploadPath];
+    document.querySelectorAll("img[data-preview-for]").forEach((node) => {
+      const img = /** @type {HTMLImageElement} */ (node);
+      if (paths.includes(img.dataset.previewFor)) img.src = data;
+    });
   }
 
   async function handleUpload(input) {

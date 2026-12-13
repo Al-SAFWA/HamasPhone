@@ -4,6 +4,7 @@
    Texts. Every input is a `[data-path]` field, so it writes straight into the draft like the rest of the dashboard;
    the preview card at the bottom mirrors what the storefront footer / "open now" badge will show. */
 
+import { logoVariants } from "../../domain/brand-logo.js";
 import { CHANNEL_DEFS, mergeChannels } from "../../domain/channels.js";
 
 const DAY_LABELS = [
@@ -43,19 +44,19 @@ export function install(ctx) {
   /** Step 1 — name + logo. French name folded away; empty FR falls back to AR on the storefront already. */
   function stepIdentity() {
     const s = S();
+    const logo = logoVariants(s).primary || s.logo;
     return `<section class="pe-step">
       <h4>${ctx.dt("الاسم والشعار", "Nom et logo")}</h4>
       <div class="si-identity">
-        <div class="si-logo">${s.logo ? `<img src="${ctx.esc(s.logo)}" alt="">` : `<span>${ctx.esc(String(ctx.lng(s.storeName) || "?").slice(0, 1))}</span>`}</div>
+        <div class="si-logo">${logo ? `<img src="${ctx.esc(logo)}" alt="">` : `<span>${ctx.esc(String(ctx.lng(s.storeName) || "?").slice(0, 1))}</span>`}</div>
         <div class="u-grow">
           ${labelled(ctx.dt("اسم المتجر", "Nom de la boutique"), input("settings.storeName.ar", s.storeName?.ar, { dir: "rtl" }))}
         </div>
       </div>
-      <details class="pe-more"><summary>${ctx.dt("الاسم بالفرنسية وتغيير الشعار", "Nom en français et logo")}</summary>
+      <details class="pe-more"><summary>${ctx.dt("الاسم بالفرنسية", "Nom en français")}</summary>
         <div class="pe-more-body">
           ${labelled(ctx.dt("الاسم بالفرنسية", "Nom en français"), input("settings.storeName.fr", s.storeName?.fr, { dir: "ltr" }))}
-          ${ctx.directImageEditor(ctx.dt("الشعار", "Logo"), "settings.logo", s.logo)}
-          <p class="form-note">${ctx.dt("الأفضل: شعار أفقي بخلفية شفافة (PNG)، عرضه ضعف ارتفاعه تقريباً. يُعرض بارتفاع 34–44 بكسل في رأس المتجر — الصور المربعة أو صور المنتجات تظهر صغيرة جداً.", "Idéal : logo horizontal sur fond transparent (PNG), environ deux fois plus large que haut. Affiché à 34–44 px de haut dans l’en-tête ; les images carrées ou photos produits paraîtront minuscules.")}</p>
+
         </div>
       </details>
     </section>`;

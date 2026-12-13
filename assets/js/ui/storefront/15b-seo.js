@@ -1,4 +1,5 @@
 // @ts-check
+import { applyBrandFavicon } from "../../domain/brand-logo.js";
 /* app.js → SEO helpers (meta tags, canonical, JSON-LD, theme-color)
    Extracted verbatim from 15-global-events.js so each function stays under the complexity budget and can be
    unit-tested against jsdom without booting the whole storefront. */
@@ -106,8 +107,7 @@ export function install(ctx) {
     const fallback = storeTheme === "light" ? bg1 || ctx.SET.colors.primary : bg3 || ctx.SET.colors.primary;
     themeColor.setAttribute("content", fallback);
     if (!themeColor.parentNode) document.head.appendChild(themeColor);
-    const favicon = document.querySelector('link[rel="icon"]');
-    if (favicon && ctx.SET.favicon) favicon.setAttribute("href", ctx.SET.favicon);
+    applyBrandFavicon(ctx.SET, document);
   }
 
   function applySeo() {

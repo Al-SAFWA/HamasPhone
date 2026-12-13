@@ -26,3 +26,17 @@ export function logoVariants(settings) {
     white: isUploadedLogo(settings?.logoWhite) ? String(settings.logoWhite).trim() : ""
   };
 }
+
+/** Set the browser tab icon from the current published identity, on storefront and dashboard.
+ * @param {{favicon?: unknown, logo?: unknown}} settings @param {Document} doc */
+export function applyBrandFavicon(settings, doc) {
+  const icon = doc.querySelector('link[rel="icon"]');
+  if (!icon) return;
+  const favicon = String(settings?.favicon || "").trim();
+  const logo = String(settings?.logo || "").trim();
+  const chosen =
+    favicon && !/\/favicon\.svg$/i.test(favicon) ? favicon : isUploadedLogo(logo) ? logo : "assets/img/favicon.svg";
+  icon.setAttribute("href", chosen);
+  // A merchant image can be WebP, PNG or JPEG: the hard-coded SVG type must not contradict it.
+  icon.removeAttribute("type");
+}

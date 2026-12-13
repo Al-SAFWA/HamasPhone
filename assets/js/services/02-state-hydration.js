@@ -2,6 +2,7 @@
 /* state.js → Default content (part 2)
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
+import { applyBrandFavicon } from "../domain/brand-logo.js";
 import { pickOnAccent, resolveTheme } from "../domain/themes.js";
 import { applyTheme } from "./02b-apply-theme.js";
 
@@ -75,6 +76,7 @@ export function install(ctx) {
   }
 
   function applyDocument() {
+    applyBrandFavicon(ctx.state.settings, document);
     const html = document.documentElement;
     const dashboard = document.body?.dataset.page === "dashboard";
     if (dashboard) {

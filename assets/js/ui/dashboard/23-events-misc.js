@@ -134,6 +134,16 @@ export function install(ctx) {
   });
 
   const CHANGE_HANDLERS = [
+    {
+      match: (node) => node.matches("[data-community-video-file]"),
+      run: (node) => {
+        const label = document.querySelector("[data-community-filename]");
+        if (label)
+          label.textContent =
+            node.files?.[0]?.name ||
+            ctx.dt("لم يتم اختيار ملف · MP4 أو WebM حتى 20 MB", "Aucun fichier · MP4 ou WebM jusqu’à 20 Mo");
+      }
+    },
     { match: (node) => node.matches("[data-upload-path]"), run: (node) => ctx.handleUpload(node) },
     { match: (node) => node.id === "profile-avatar-upload", run: (node) => updateAvatar(node) },
     { match: (node) => node.matches("[data-lines-path]"), run: (node) => ctx.handleLines(node) },
