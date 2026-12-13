@@ -1,5 +1,5 @@
 /* Restore storefront service worker: fast repeat visits without stale prices. */
-const CACHE = "hamasphone-shell-v4";
+const CACHE = "hamasphone-shell-v5";
 const SHELL = [
   "./",
   "index.html",

@@ -5,6 +5,8 @@
    including the `return`s that used to leave the whole listener (they now return from the handler, which
    ends the dispatch anyway because the lookup table stops after the first matching action). */
 
+import { addCommunityVideo, removeCommunityVideo } from "./10c-community-videos.js";
+
 /** Runs one action from the table. Returns true when a handler consumed it. */
 export function runAction(actions, name, payload) {
   const handler = actions[name];
@@ -282,6 +284,10 @@ function sectionActions(ctx) {
     ({ id }) =>
       moveSection(ctx, listKey, id, direction);
   return {
+    "add-community-video": () => {
+      void addCommunityVideo(ctx);
+    },
+    "remove-community-video": ({ index }) => removeCommunityVideo(ctx, index),
     "page-section-up": move("pageSections")(-1),
     "page-section-down": move("pageSections")(1),
     "home-section-up": move("homeSections")(-1),

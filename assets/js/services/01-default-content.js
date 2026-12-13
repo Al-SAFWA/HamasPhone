@@ -143,7 +143,7 @@ export function install(ctx) {
   ];
 
   function compactNavigation(settings) {
-    settings.navigation = SHORT_NAV.map((item) => ({ ...item }));
+    if (!Array.isArray(settings.navigation)) settings.navigation = SHORT_NAV.map((item) => ({ ...item }));
   }
 
   function scrubLogo(settings) {
@@ -151,22 +151,24 @@ export function install(ctx) {
     if (!settings.logoWhite) settings.logoWhite = "assets/img/brand-logo-white.svg";
   }
 
-  function scrubStorefrontCopy(state) {
+  function scrubStorefrontCopy(state, fresh = false) {
     const settings = state.settings || {};
     settings.storeName = scrubI18nName(settings.storeName);
     settings.legalName = scrubI18nName(settings.legalName);
     compactNavigation(settings);
     scrubLogo(settings);
-    scrubProductVendors(state);
-    scrubMarketingCopy(settings);
-    scrubRenewedTree(settings);
-    if (state.pages) scrubRenewedTree(state.pages);
+    if (fresh) {
+      scrubProductVendors(state);
+      scrubMarketingCopy(settings);
+      scrubRenewedTree(settings);
+      if (state.pages) scrubRenewedTree(state.pages);
+    }
   }
 
   function hydrate(saved) {
     const base = defaultState.buildState();
     if (!saved) {
-      scrubStorefrontCopy(base);
+      scrubStorefrontCopy(base, true);
       return base;
     }
     const out = ctx.merge(base, saved);

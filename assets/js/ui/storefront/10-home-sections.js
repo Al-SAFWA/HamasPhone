@@ -2,6 +2,7 @@
 /* app.js → Home sections
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see app.js). */
 
+import { videoSource } from "../../domain/community-videos.js";
 import { productInCollection, resolveCollectionHandle, visibleBarEntries } from "../../domain/collection-aliases.js";
 import { categoryPhoto, FALLBACK_PHOTO, pickCategoryImage } from "../../domain/category-images.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
@@ -315,13 +316,9 @@ export function install(ctx) {
           `<a href="${ctx.esc(ctx.R.safeHref(s.href, ""))}" target="_blank" rel="noopener noreferrer" aria-label="${ctx.esc(s.id)}">${ctx.ICON[s.icon] || ctx.ICON.instagram}</a>`
       )
       .join("");
-    const images = [
-      "assets/img/restore/video-1.svg",
-      "assets/img/restore/video-2.svg",
-      "assets/img/restore/video-3.svg",
-      "assets/img/restore/video-4.svg",
-      "assets/img/restore/video-5.svg"
-    ];
+    const videos = (Array.isArray(ctx.SET.communityVideos) ? ctx.SET.communityVideos : [])
+      .map((item) => videoSource(item?.url))
+      .filter(Boolean);
     return `<section class="video-section reveal" aria-labelledby="video-heading">
       <div class="container">
         ${siteSettingVisible(ctx.SET, "trusted_by") ? `<h2 id="video-heading">${ctx.esc(siteText(ctx.SET, "trusted_by", ctx.R.lang) || ctx.L(ctx.SET.trustTitle))}</h2>` : ""}
@@ -330,13 +327,13 @@ export function install(ctx) {
             <h3>${ctx.esc(ctx.L(ctx.SET.communityTitle))}</h3>
             <div class="socials">${socials}</div>
           </div>
-          ${images
-            .map(
-              (
-                src
-              ) => `<a class="video-card" href="#" data-video aria-label="${ctx.R.lang === "ar" ? "قصة عميل" : "Témoignage client"}">
-            <img src="${src}" alt="" width="300" height="533" loading="lazy" decoding="async"><span class="play" data-icon="play" aria-hidden="true"></span>
-          </a>`
+          ${videos
+            .map((video) =>
+              video.kind === "youtube"
+                ? `<div class="video-card"><iframe src="${ctx.esc(video.url)}" title="${ctx.esc(ctx.R.lang === "ar" ? "فيديو المجتمع" : "Vidéo de la communauté")}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+                : video.kind === "video"
+                  ? `<div class="video-card"><video controls preload="metadata" playsinline src="${ctx.esc(video.url)}"></video></div>`
+                  : `<a class="video-card community-video-link" href="${ctx.esc(video.url)}" target="_blank" rel="noopener noreferrer"><span class="play" data-icon="play" aria-hidden="true"></span><span>${ctx.R.lang === "ar" ? "مشاهدة الفيديو" : "Voir la vidéo"}</span></a>`
             )
             .join("")}
           <button class="carousel-arrow" type="button" data-scroll="next" aria-label="${ctx.esc(ctx.t("seeAll"))}"><span data-icon="chevronRight"></span></button>

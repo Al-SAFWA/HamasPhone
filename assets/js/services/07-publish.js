@@ -51,7 +51,8 @@ export function install(ctx) {
         true
       );
     } catch (error) {
-      console.warn("Restore: site_settings sync skipped", error);
+      console.warn("Restore: site_settings sync failed", error);
+      throw new Error("حُفظت نسخة المتجر، لكن فشلت مزامنة بعض إعدادات الموقع. أعد المحاولة وتحقق من اتصالك.");
     }
   }
 

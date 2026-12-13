@@ -148,6 +148,10 @@ export function applyChannelsToSettings(settings, brand) {
   syncVisible(settings, "phone", "phoneDisplay");
   syncVisible(settings, "email", "email");
   syncVisible(settings, "address", "address");
-  settings.social = socialFromChannels(settings);
+  const extraSocial = (Array.isArray(settings.social) ? settings.social : [])
+    .filter((item) => ["youtube", "x", "twitter", "whatsapp", "linkedin", "telegram"].includes(item?.id))
+    .map((item) => ({ id: item.id, icon: item.id, href: hrefOf(item.href) }))
+    .filter((item) => item.href);
+  settings.social = [...socialFromChannels(settings), ...extraSocial];
   return settings;
 }

@@ -291,15 +291,6 @@ function renameSelfLocal(ctx, username) {
   localStorage.setItem("restore_session_v1", JSON.stringify(ctx.session));
 }
 
-/** Validates and stores the WhatsApp number of the logged-in manager. */
-function saveSelfWhatsapp(ctx, whatsapp) {
-  if (!whatsapp) return;
-  const digitsOnly = whatsapp.replace(/\D/g, "");
-  if (digitsOnly && digitsOnly.length !== 8 && digitsOnly.length !== 11)
-    throw new Error(ctx.dt("رقم واتساب غير صالح", "Numéro WhatsApp invalide"));
-  ctx.R.updateManager(ctx.session.id, { whatsapp: digitsOnly });
-}
-
 /** Reads the profile form values. */
 function readProfileForm(ctx) {
   return {
@@ -312,12 +303,15 @@ function readProfileForm(ctx) {
 }
 
 /** Applies the profile form to the managers table (thumbnail of the original body, same order). */
-function applyProfileForm(ctx, form) {
+async function applyProfileForm(ctx, form) {
   renameSelfLocal(ctx, form.username);
-  if (form.nameAr || form.nameFr)
-    ctx.R.updateManager(ctx.session.id, { name: { ar: form.nameAr || form.nameFr, fr: form.nameFr || form.nameAr } });
-  if (form.email && !ctx.R.remote) ctx.R.updateManager(ctx.session.id, { email: form.email });
-  saveSelfWhatsapp(ctx, form.whatsapp);
+  const whatsapp = ctx.digits(form.whatsapp || "");
+  if (whatsapp && whatsapp.length !== 8 && whatsapp.length !== 11)
+    throw new Error(ctx.dt("رقم واتساب غير صالح", "Numéro WhatsApp invalide"));
+  const patch = { whatsapp };
+  if (form.nameAr || form.nameFr) patch.name = { ar: form.nameAr || form.nameFr, fr: form.nameFr || form.nameAr };
+  if (form.email && !ctx.R.remote) patch.email = form.email;
+  await ctx.R.updateManagerVerified(ctx.session.id, patch);
 }
 
 /** Profil form → managers table, in local demo mode and remote (extracted async IIFE). */
@@ -325,8 +319,8 @@ async function saveProfileInfo(ctx) {
   try {
     if (!ctx.session?.id)
       throw new Error(ctx.dt("الجلسة منتهية. أعد تسجيل الدخول.", "Session expirée. Reconnectez-vous."));
-    applyProfileForm(ctx, readProfileForm(ctx));
-    if (ctx.R.remote) await ctx.R.refreshStaff().catch(() => {});
+    await applyProfileForm(ctx, readProfileForm(ctx));
+    if (ctx.R.remote) await ctx.R.refreshStaff();
     ctx.R.addAudit(`${ctx.dt("تحديث الملف الشخصي", "Profil mis à jour")}: ${ctx.session?.username}`);
     ctx.toast(ctx.dt("تم حفظ المعلومات", "Informations enregistrées"), "good");
     ctx.renderRoute();

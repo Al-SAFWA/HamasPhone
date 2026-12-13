@@ -188,6 +188,7 @@ export function createDefaultState(ctx) {
         }
       ],
       trustTitle: ctx.txt("آلاف العملاء يثقون بنا", "Des milliers de clients nous font confiance"),
+      communityVideos: [],
       communityTitle: bt("انضم إلى مجتمع {brand}", "Rejoignez la communauté {brand}"),
       reviewsTitle: ctx.txt("ماذا يقول عملاؤنا", "Ce que disent nos clients"),
       pressTitle: bt("{brand} في الأخبار", "{brand} dans la presse"),

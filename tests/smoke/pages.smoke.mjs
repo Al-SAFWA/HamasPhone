@@ -141,6 +141,34 @@ const q = "?t=" + Date.now();
 await import(pathToFileURL(path.join(ROOT, "assets/js/state.js")).href + q);
 globalThis.RESTORE = w.RESTORE;
 const R = w.RESTORE;
+if (PAGE === "dashboard.html") {
+  // In an isolated local demo, exercise draft + publication of representative merchant inputs.
+  const original = R.clone(R.state);
+  const changed = R.clone(original);
+  changed.settings.navigation = [
+    { id: "custom", label: { ar: "قائمة خاصة", fr: "Menu" }, href: "page.html?slug=about", visible: true }
+  ];
+  changed.settings.communityVideos = [{ url: "https://example.com/demo.mp4" }];
+  changed.settings.logo = "https://example.com/custom.webp";
+  changed.settings.heroSlides[0].subtitle = { ar: "نص أدخله التاجر", fr: "Texte du marchand" };
+  try {
+    R.saveDraft(changed);
+    const published = await R.publish(R.draft);
+    const persisted = JSON.parse(localStorage.getItem("restore_state_v1") || "{}");
+    for (const state of [published, persisted]) {
+      if (
+        state.settings.navigation[0]?.id !== "custom" ||
+        state.settings.communityVideos[0]?.url !== "https://example.com/demo.mp4" ||
+        state.settings.logo !== "https://example.com/custom.webp" ||
+        state.settings.heroSlides[0].subtitle.ar !== "نص أدخله التاجر"
+      )
+        throw new Error("merchant input changed during draft or publication");
+    }
+    await R.publish(original);
+  } catch (e) {
+    errors.push("local-publish:" + e.message);
+  }
+}
 // log a staff session for dashboard pages (local demo)
 if (PAGE === "dashboard.html") {
   try {

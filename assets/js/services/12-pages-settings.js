@@ -193,6 +193,11 @@ export function install(ctx) {
     },
     social: (settings, value) => {
       settings.social = normalizeSocial(value);
+      settings.channels ||= {};
+      for (const id of ["facebook", "instagram", "tiktok", "snapchat"]) {
+        const row = settings.social.find((item) => item.id === id);
+        settings.channels[id] = { value: row?.href || "", visible: Boolean(row) };
+      }
     }
   };
 

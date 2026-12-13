@@ -2,6 +2,7 @@
 /* state.js → Managers and staff sessions
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
+import { verifiedStaffPatch } from "./04c-staff-patch.js";
 import { managerName, normalizeWhatsapp, staffRowToManager } from "./04a-staff-rows.js";
 import { install as installSessionStore } from "./04b-session-store.js";
 
@@ -182,7 +183,6 @@ export function install(ctx) {
     return String(brand.email || "").split("@")[1] || "example.com";
   }
 
-  /** Supabase password grant; returns the auth payload. */
   async function supabasePasswordGrant(email, password) {
     const res = await fetch(ctx.remoteUrl("/auth/v1/token?grant_type=password"), {
       method: "POST",
@@ -195,7 +195,6 @@ export function install(ctx) {
     return data;
   }
 
-  /** The staff row matching the Supabase auth user, refused when inactive. */
   async function staffRowFor(authId, token) {
     const rows = await ctx.supa(
       `/rest/v1/${ctx.CFG.staffTable}?auth_id=eq.${encodeURIComponent(authId)}&select=*`,
@@ -237,7 +236,6 @@ export function install(ctx) {
     return ctx.session;
   }
 
-  /** Local (draft) login: verifies the hash and upgrades legacy demo hashes. */
   async function localLogin(value, password) {
     let manager = managerByIdentifier(value);
     if (!manager && ctx.DEMO_ALLOWED) {
@@ -255,7 +253,6 @@ export function install(ctx) {
     return ctx.session;
   }
 
-  /** Local mode needs demoEnabled; remote mode always goes through Supabase. */
   function assertLoginMode() {
     if (ctx.REMOTE || ctx.DEMO_ALLOWED) return;
     throw new Error(
@@ -287,7 +284,6 @@ export function install(ctx) {
     }
     return ctx.session;
   }
-  /** @param {{ reason?: string }} [opts] reason: "user" | "idle" | "expired" | "other-tab" */
   function logout(opts = {}) {
     const reason = opts.reason || "user";
     persistSession(null);
@@ -311,7 +307,6 @@ export function install(ctx) {
     return managerPublic();
   }
 
-  /** Display name of a new manager, in both languages, falling back to the identifier. */
   /** Calls the owner-only `admin-create-staff` edge function. */
   function createStaffCall(payload) {
     const fn = ctx.CFG.createStaffFunction || "admin-create-staff";
@@ -451,6 +446,22 @@ export function install(ctx) {
     return ctx.managers[index];
   }
 
+  async function updateManagerVerified(id, patch = {}) {
+    if (!ctx.REMOTE) return updateManager(id, patch);
+    if (ctx.session?.mode !== "supabase" || !(await ctx.remoteSessionValid()))
+      throw new Error("الجلسة منتهية، أعد تسجيل الدخول");
+    const index = ctx.managers.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error("الحساب غير موجود");
+    const safe = managerPatchForSession(ctx.managers[index], id, patch);
+    assertOwnerKept(ctx.managers, ctx.managers[index], safe);
+    const body = staffRowPatch(ctx, safe);
+    if (!Object.keys(body).length) return ctx.managers[index];
+    const row = await verifiedStaffPatch(ctx, id, body);
+    ctx.managers[index] = normalizeStaffRow(row);
+    saveManagers();
+    return ctx.managers[index];
+  }
+
   function deleteManager(id) {
     if (ctx.session && ctx.session.role !== "owner")
       throw new Error("حذف الحسابات متاح للمالك فقط / Réservé au propriétaire");
@@ -578,6 +589,7 @@ export function install(ctx) {
     refreshStaff,
     addManager,
     updateManager,
+    updateManagerVerified,
     deleteManager,
     changePassword,
     changeOwnerPassword

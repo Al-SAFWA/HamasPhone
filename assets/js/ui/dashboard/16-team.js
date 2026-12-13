@@ -384,20 +384,20 @@ export function install(ctx) {
     return patch;
   }
 
-  function updateManager(form) {
+  async function updateManager(form) {
     const current = ctx.R.managers.find((item) => item.id === ctx.pendingManagerId);
     assertOwnerRemains(current, form.role);
     const fallback = current?.username || "";
-    ctx.R.updateManager(ctx.pendingManagerId, managerPatch(form, fallback));
+    await ctx.R.updateManagerVerified(ctx.pendingManagerId, managerPatch(form, fallback));
     ctx.R.addAudit(`${ctx.dt("تعديل مدير", "Gérant modifié")}: ${fallback}`);
   }
 
   async function saveManager() {
     const form = readManagerForm();
     try {
-      if (ctx.pendingManagerId) updateManager(form);
+      if (ctx.pendingManagerId) await updateManager(form);
       else await createManager(form);
-      if (ctx.R.remote) await ctx.R.refreshStaff().catch(() => {});
+      if (ctx.R.remote) await ctx.R.refreshStaff();
       ctx.closeModal();
       ctx.renderRoute();
       ctx.toast(ctx.dt("تم حفظ الفريق", "Équipe enregistrée"), "good");

@@ -13,6 +13,7 @@ export function install(ctx) {
     refreshCustomerToken,
     supaCustomer,
     uploadMedia,
+    uploadCommunityVideo,
     resizeImage
   });
   function remoteUrl(path) {
@@ -246,6 +247,29 @@ export function install(ctx) {
     });
     if (!res.ok) throw new Error((await readErrorMessage(res)) || `Storage ${res.status}`);
     return storageUrl("public/", objectPath);
+  }
+
+  async function uploadCommunityVideo(file) {
+    if (!ctx.REMOTE) throw new Error("رفع الفيديو يتطلب الاتصال بالخادم");
+    if (!(await remoteSessionValid())) throw new Error(sessionLostMessage());
+    const formats = { "video/mp4": "mp4", "video/webm": "webm" };
+    const extension = formats[file?.type];
+    if (!extension) throw new Error("استخدم فيديو MP4 أو WebM");
+    if (!file.size || file.size > 20 * 1024 * 1024) throw new Error("حجم الفيديو يجب ألا يتجاوز 20MB");
+    const path = objectPathFor("videos", extension);
+    const encoded = path.split("/").map(encodeURIComponent).join("/");
+    const res = await fetch(remoteUrl(`/storage/v1/object/restore-videos/${encoded}`), {
+      method: "POST",
+      headers: {
+        apikey: ctx.CFG.supabaseAnonKey,
+        Authorization: `Bearer ${ctx.session.accessToken}`,
+        "Content-Type": file.type,
+        "x-upsert": "false"
+      },
+      body: file
+    });
+    if (!res.ok) throw new Error((await readErrorMessage(res)) || `Storage ${res.status}`);
+    return remoteUrl(`/storage/v1/object/public/restore-videos/${encoded}`);
   }
 
   function resizeImage(file, maxDimension = 1400, quality = 0.86) {

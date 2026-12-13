@@ -2,6 +2,8 @@
 /* dashboard.js → Homepage
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { communityPanel } from "./10c-community-videos.js";
+
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
   Object.assign(ctx, { viewHomepage, homeSectionEditor, moveInArray });
@@ -31,7 +33,7 @@ export function install(ctx) {
         <div><h2>${ctx.dt("الصفحة الرئيسية", "Page d’accueil")}</h2><p>${ctx.dt("أعد ترتيب الأقسام، أخفِ أي قسم، وعدّل السلايدر والعروض.", "Réorganisez les sections, masquez-en et modifiez le slider.")}</p></div>
         <div class="dash-view-actions"><button class="btn btn-soft" data-action="preview">${ctx.icon("preview")} ${ctx.dt("معاينة", "Aperçu")}</button></div>
       </div>
-      <div class="dash-tabs"><button class="active" data-dash-tab="home-sections">${ctx.dt("ترتيب الأقسام", "Ordre des sections")}</button><button data-dash-tab="home-hero">${ctx.dt("السلايدر", "Slider")}</button><button data-dash-tab="home-products">${ctx.dt("أقسام المنتجات", "Sections produits")}</button><button data-dash-tab="home-trust">${ctx.dt("شريط الثقة", "Barre de confiance")}</button></div>
+      <div class="dash-tabs"><button class="active" data-dash-tab="home-sections">${ctx.dt("ترتيب الأقسام", "Ordre des sections")}</button><button data-dash-tab="home-hero">${ctx.dt("السلايدر", "Slider")}</button><button data-dash-tab="home-products">${ctx.dt("أقسام المنتجات", "Sections produits")}</button><button data-dash-tab="home-video">${ctx.dt("فيديوهات المجتمع", "Vidéos")}</button><button data-dash-tab="home-trust">${ctx.dt("شريط الثقة", "Barre de confiance")}</button></div>
       <div class="dash-panel active" data-dash-panel="home-sections">
         <div class="dash-grid cols-2">
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("أقسام الصفحة", "Sections de la page")}</h3><span class="badge-soft">${sections.filter((section) => section.visible !== false).length}/${sections.length}</span></div><div class="dash-card-body"><div class="list-editor">
@@ -59,6 +61,7 @@ export function install(ctx) {
           <button class="btn btn-soft u-mt-10" data-action="add-home-section">${ctx.icon("plus")} ${ctx.dt("إضافة قسم منتجات", "Ajouter une section")}</button>
         </div></article>
       </div>
+      <div class="dash-panel" data-dash-panel="home-video">${communityPanel(ctx)}</div>
       <div class="dash-panel" data-dash-panel="home-trust">
         ${ctx.trustTabHTML()}
       </div>`;

@@ -98,7 +98,7 @@ export function install(ctx) {
       const dataUrl = await ctx.R.resizeImage(file, 256, 0.85);
       const publicUrl = await ctx.R.uploadMedia(dataUrl);
       const url = publicUrl || dataUrl;
-      ctx.R.updateManager(ctx.session.id, { avatar: url });
+      await ctx.R.updateManagerVerified(ctx.session.id, { avatar: url });
       ctx.model = ctx.clone(ctx.R.state);
       ctx.session = ctx.R.currentSession();
       localStorage.setItem("restore_session_v1", JSON.stringify(ctx.session));

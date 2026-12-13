@@ -611,6 +611,8 @@ html[data-theme="dark"] .logo-sub { color: #cbd5e1; }
   background: #ddd;
 }
 .video-card img { width: 100%; height: 100%; object-fit: cover; }
+.video-card video, .video-card iframe { width: 100%; height: 100%; object-fit: contain; border: 0; background: #111; }
+.community-video-link { display: flex; align-items: end; justify-content: center; color: #fff; background: #30243e; padding: 18px; }
 .video-card .play {
   position: absolute; inset: 0; margin: auto;
   width: 68px; height: 68px; border-radius: 50%;

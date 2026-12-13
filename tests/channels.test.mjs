@@ -72,3 +72,8 @@ test("empty saved socials do not hide brand URLs", () => {
   assert.equal(visibleChannel(settings, "instagram")?.value, "https://instagram.com/demo.store");
   assert.equal(visibleChannel(settings, "tiktok")?.value, "https://www.tiktok.com/@demo.store");
 });
+
+test("supported extra social links survive hydration instead of silently disappearing", () => {
+  const settings = applyChannelsToSettings({ social: [{ id: "youtube", href: "https://youtube.com/@shop" }] });
+  assert.equal(settings.social.find((item) => item.id === "youtube")?.href, "https://youtube.com/@shop");
+});
