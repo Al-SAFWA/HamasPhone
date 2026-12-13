@@ -99,6 +99,11 @@ export function install(ctx) {
     if (unit) unit.textContent = city.fee <= 0 ? ctx.dt("مجاني", "Gratuit") : "MRU";
   }
 
+  function paymentName(name) {
+    if (typeof name === "string") return { ar: name, fr: name };
+    return name || { ar: "", fr: "" };
+  }
+
   ctx.pendingPaymentIndex = null;
   function paymentEditor(index) {
     const isNew = index == null;
@@ -115,13 +120,14 @@ export function install(ctx) {
         }
       : ctx.clone(payments()[index]);
     if (buffer.account == null) buffer.account = "";
+    buffer.name = paymentName(buffer.name);
     ctx.editBuffer = buffer;
     ctx.pendingPaymentIndex = isNew ? null : index;
     const step = (title, body) => `<section class="pe-step"><h4>${title}</h4>${body}</section>`;
     ctx.openModal(
       isNew ? ctx.dt("طريقة دفع جديدة", "Nouveau moyen") : ctx.lng(buffer.name),
       `<div class="pe">
-        ${isNew ? step(ctx.dt("الاسم", "Nom"), `<label class="si-field"><input data-edit-path="name.ar" value="" dir="rtl" placeholder="${ctx.dt("مثل: بنكيلي", "ex. Bankily")}"></label><label class="si-field"><span>Français</span><input data-edit-path="name.fr" value="" dir="ltr"></label>`) : ""}
+        ${step(ctx.dt("الاسم", "Nom"), `<label class="si-field"><span>${ctx.dt("الاسم بالعربية", "Nom en arabe")}</span><input data-edit-path="name.ar" value="${ctx.esc(buffer.name.ar ?? "")}" dir="rtl" placeholder="${ctx.dt("مثل: بنكيلي", "ex. Bankily")}"></label><label class="si-field"><span>${ctx.dt("الاسم بالفرنسية", "Nom en français")}</span><input data-edit-path="name.fr" value="${ctx.esc(buffer.name.fr ?? "")}" dir="ltr"></label>`)}
         ${step(ctx.dt("تفعيل", "Activation"), ctx.editToggle(ctx.dt("مفعّلة — تظهر للزبون", "Active — visible au client"), "active", buffer.active !== false))}
         ${step(
           ctx.dt("رقم الحساب الذي يحوّل إليه الزبون", "Numéro de compte à créditer"),
